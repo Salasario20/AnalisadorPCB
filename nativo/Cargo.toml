@@ -1,0 +1,15 @@
+[package]
+name = "nucleo"
+version = "0.8.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+description = "Cálculo pesado do Analisador de PCB"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true

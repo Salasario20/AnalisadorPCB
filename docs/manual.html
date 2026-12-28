@@ -1,0 +1,91 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Analisador de PCB: manual</title><style>
+@font-face{font-family:Inter;font-weight:500;src:url(../analisador/web/fontes/Inter-500.ttf)}@font-face{font-family:Inter;font-weight:800;src:url(../analisador/web/fontes/Inter-800.ttf)}
+body{font:500 11.5pt/1.55 Inter;color:#15191c;margin:0}h1{font-size:28pt;line-height:1.15;margin:0 0 4pt}h2{font-size:17pt;margin:22pt 0 6pt;break-after:avoid}h3{font-size:12.5pt;margin:14pt 0 3pt;break-after:avoid}
+b,th{font-weight:800}p,li{margin:4pt 0}ol,ul{padding-left:18pt;margin:4pt 0}img{width:100%;border-radius:8px;margin:8pt 0 2pt;display:block}figure{margin:0;break-inside:avoid}figcaption,.s{color:#4d585f;font-size:10pt}
+table{border-collapse:collapse;width:100%;margin:8pt 0;font-size:10.5pt}th,td{text-align:left;vertical-align:top;padding:6pt 8pt 6pt 0;border-bottom:1px solid #d5dbde}th{border-bottom:2px solid #15191c}tr{break-inside:avoid}
+.c{background:#e5f5ec;border-radius:9px;padding:9pt 13pt;margin:11pt 0;break-inside:avoid}.q{break-before:page}
+</style></head><body>
+<h1>Analisador de PCB</h1><p class="s">Manual de uso · Versão 0.9.4</p>
+<p>O Analisador de PCB verifica o projeto de uma placa de circuito impresso a partir do arquivo original. O programa mede o cobre, calcula consumo, temperatura, laços de corrente, impedância e queda de tensão, revisa a netlist com o Claude e emite um relatório técnico em PDF.</p>
+<div class="c"><b>O arquivo da placa nunca é alterado.</b> Ele é aberto somente para leitura. As correções são recomendações em texto, a serem aplicadas pelo projetista.</div>
+<h2>1. Conexão com o Claude</h2>
+<p>A conexão é obrigatória, pois é o Claude que conclui cada ponto da verificação. São necessários internet, o <b>Claude Code</b> (programa oficial da Anthropic) e um plano pago do Claude ou uma conta da API. O consumo é debitado da conta conectada.</p>
+<ol><li>Na primeira tela, selecione <b>Instalar o Claude Code e conectar</b>. O instalador oficial é aberto em uma janela do terminal e leva alguns minutos.</li><li>O navegador abre a página da Anthropic. Faça o login nessa página. O programa não tem acesso à senha.</li><li>A conexão é detectada automaticamente e fica guardada.</li></ol>
+<h3>Escolha do modelo</h3>
+<table><tr><th>Modelo</th><th>Indicação</th></tr><tr><td><b>Opus</b></td><td>Recomendado. Equilíbrio entre rigor e consumo do plano.</td></tr><tr><td><b>Sonnet</b></td><td>Menor consumo do plano. Indicado para placas simples.</td></tr><tr><td><b>Fable</b></td><td>Maior capacidade de análise e maior consumo do plano.</td></tr></table>
+<p>É utilizada a versão mais recente de cada família disponível para a conta. O modelo que executou a análise aparece no resultado e no relatório. O modelo pode ser trocado a qualquer momento no campo <b>Modelo</b>, na barra superior: durante a análise, vale a partir da próxima etapa; depois dela, vale para as perguntas seguintes. <b>Refazer análise</b>, em Características e premissas, repete toda a análise com o modelo selecionado. Se um modelo não estiver incluído no plano, o programa informa e permite selecionar outro.</p>
+<p>A conta em uso aparece na tela inicial. <b>Trocar de conta</b> desconecta a conta atual e abre novo login. A troca também vale para o Claude Code no terminal e no VS Code.</p>
+<p><b>Dados enviados:</b> nomes, valores, encapsulamentos e ligações dos componentes, além dos resultados das verificações. As trilhas e as posições não são enviadas. Na consulta de datasheets, somente o código e o encapsulamento do componente são pesquisados na internet. Não utilize o programa com placas cujo sigilo impeça esse envio.</p>
+<h2>2. Abertura da placa</h2>
+<p>Selecione <b>Abrir placa</b> ou arraste o arquivo para a janela.</p>
+<table><tr><th>Programa</th><th>Arquivo</th><th>Observação</th></tr>
+<tr><td><b>KiCad</b></td><td>.kicad_pcb</td><td>KiCad 6 ou posterior. Preencha as zonas de cobre (tecla B) e salve antes de abrir.</td></tr>
+<tr><td><b>Altium</b></td><td>.PcbDoc</td><td>Os modelos 3D contidos no arquivo são utilizados.</td></tr>
+<tr><td><b>Eagle, Fusion</b></td><td>.brd</td><td>Eagle 6 ou posterior.</td></tr>
+<tr><td><b>ODB++</b></td><td>.tgz, .zip ou pasta</td><td>Exportado pela maioria dos programas de PCB.</td></tr>
+<tr><td><b>IPC-2581</b></td><td>.xml, .cvg</td><td>Exportado pela maioria dos programas de PCB.</td></tr>
+<tr><td><b>Allegro, PADS, P-CAD, CADSTAR</b></td><td>.brd, .asc, .pcb, .cpa</td><td>Requer o KiCad 10 instalado, que converte uma cópia do arquivo.</td></tr></table>
+<p>O formato Gerber não é aceito, pois não contém a identificação dos componentes nem das redes.</p>
+<h2 class="q">3. Análise</h2>
+<p>A análise começa automaticamente. O resultado só é exibido quando todos os pontos estão concluídos.</p>
+<figure><img src="figuras/pt-etapas.jpg" style="width:86%"><figcaption>Etapas da análise e tempo restante previsto.</figcaption></figure>
+<table><tr><th>Etapa</th><th>Conteúdo</th></tr>
+<tr><td>Estudo do circuito e do consumo</td><td>Função da placa, arquitetura de alimentação, tensões e consumo máximo de cada componente.</td></tr>
+<tr><td>Revisão das ligações</td><td>Alimentação, pinos de configuração, resistores de polarização, níveis lógicos e proteções.</td></tr>
+<tr><td>Consulta aos datasheets</td><td>Até 6 componentes, em ordem de relevância. Um valor só é aplicado quando o trecho é localizado no PDF do fabricante.</td></tr>
+<tr><td>Cálculo dos mapas</td><td>Térmico, laços de corrente, impedância e queda de tensão.</td></tr>
+<tr><td>Conclusão de cada ponto</td><td>Decisão e fundamentação técnica de cada item que não atingiu o critério.</td></tr></table>
+<p><b>Tempo previsto.</b> É calculado pelo tamanho da placa e ajustado pelo tempo medido nas análises anteriores neste computador. A primeira previsão é aproximada.</p>
+<p>A análise fica guardada, e a placa abre diretamente no resultado nas próximas vezes. Se a análise for interrompida, as etapas concluídas não se repetem.</p>
+<h2 class="q">4. Resultado</h2>
+<figure><img src="figuras/pt-resultado.jpg"><figcaption>Descrição do circuito, contagem por situação e lista de itens (dados de exemplo).</figcaption></figure>
+<table><tr><th>Situação</th><th>Significado</th></tr>
+<tr><td><b>Corrigir</b></td><td>Não conformidade que deve ser corrigida antes da fabricação.</td></tr>
+<tr><td><b>Recomendação</b></td><td>Melhoria que não impede a fabricação: a placa funciona e nada opera fora do limite. Não altera o parecer.</td></tr>
+<tr><td><b>Ensaio</b></td><td>Grandeza que só pode ser confirmada por medição no protótipo. O item traz o procedimento e o critério de aprovação.</td></tr>
+<tr><td><b>Aceito</b></td><td>O critério geral não foi atingido, mas há justificativa técnica registrada para este circuito.</td></tr>
+<tr><td><b>Conforme</b></td><td>Atende ao critério.</td></tr></table>
+<p>Um limite de datasheet ou de norma ultrapassado com valor confirmado é sempre classificado como <b>Corrigir</b>, sem depender da avaliação do Claude. Um limite ultrapassado com valor estimado nunca é aceito automaticamente.</p>
+<p><b>Visualização 3D:</b> arrastar gira, o botão direito move e a roda aproxima. O clique em um componente, trilha ou número abre os detalhes.</p>
+<figure><img src="figuras/pt-item.jpg"><figcaption>Detalhes do item, com fundamentação técnica e correção recomendada.</figcaption></figure>
+<h3>Aceite pelo responsável</h3>
+<p>Em um item a corrigir ou ensaiar, <b>Aceitar com justificativa</b> registra a decisão do projetista. O relatório identifica esse aceite como registrado pelo responsável.</p>
+<h3>Ciclo de correção</h3>
+<p>Mantenha o programa aberto durante a correção. Ao salvar a placa, o desenho é medido novamente e somente os pontos alterados são reavaliados. Se o circuito mudar, selecione <b>Analisar novamente</b>.</p>
+<h2 class="q">5. Mapas</h2>
+<figure><img src="figuras/pt-calor.jpg"><figcaption>Mapa térmico com consumo máximo simultâneo.</figcaption></figure>
+<table><tr><th>Mapa</th><th>Grandeza</th><th>Método</th></tr>
+<tr><td>Térmico</td><td>Temperatura da superfície da placa</td><td>Condução no cobre e no FR-4, com convecção natural</td></tr>
+<tr><td>Laços de corrente</td><td>Área e indutância do laço, campo a 3 m</td><td>Retorno pelo caminho de menor indutância no GND</td></tr>
+<tr><td>Impedância</td><td>Impedância característica de cada trecho</td><td>Microstrip, guia coplanar com plano e stripline</td></tr>
+<tr><td>Queda de tensão</td><td>Perda entre a origem e cada carga</td><td>Malha resistiva do cobre, com vias</td></tr></table>
+<figure><img src="figuras/pt-laco.jpg"><figcaption>Laço de corrente: sinal em laranja, retorno em azul.</figcaption></figure>
+<h2 class="q">6. Verificações e critérios</h2>
+<table><tr><th style="width:30%">Verificação</th><th>Medida</th><th style="width:27%">Critério</th></tr>
+<tr><td><b>Desacoplamento da alimentação</b></td><td>Distância pelo cobre entre o pino de alimentação e o capacitor mais próximo</td><td>5 mm (boa prática); valor mínimo do datasheet, quando exigido</td></tr>
+<tr><td><b>Caminho de retorno pelo GND</b></td><td>Maior trecho do sinal sem GND adjacente</td><td>2 mm em sinal rápido e 5 mm nos demais (boa prática)</td></tr>
+<tr><td><b>Proteção contra ESD</b></td><td>Distância e ordem entre conector, supressor e CI</td><td>15 mm, antes do CI (boa prática)</td></tr>
+<tr><td><b>Capacidade de corrente</b></td><td>Trecho mais estreito entre a origem e a carga</td><td>IPC-2221, elevação de 10 °C</td></tr>
+<tr><td><b>Dissipação dos reguladores</b></td><td>Temperatura de junção calculada</td><td>Datasheet do componente</td></tr>
+<tr><td><b>Circuito do cristal</b></td><td>Comprimento das trilhas e capacitância de carga</td><td>10 mm (boa prática) e CL do cristal</td></tr>
+<tr><td><b>Terminação do CAN</b></td><td>Presença do resistor entre CANH e CANL</td><td>ISO 11898-2</td></tr>
+<tr><td><b>Revisão do circuito</b></td><td>Análise da netlist</td><td>Conclusão fundamentada de cada ponto</td></tr></table>
+<h3>Consumo e parâmetros</h3>
+<p>O consumo de cada rede é a soma do máximo dos componentes em operação simultânea. Selecione a rede na coluna da esquerda para ver o cálculo. Os valores podem ser substituídos por medições: o valor informado prevalece sobre o datasheet e sobre a estimativa.</p>
+<h2>7. Relatório técnico</h2>
+<p>Selecione <b>Emitir relatório</b> e preencha responsável, empresa, projeto e revisão. O documento contém identificação e parecer, descrição do circuito, resultado por verificação, correções, análises térmica, de laços, de impedância e de queda de tensão, consumo, itens aceitos com justificativa, plano de ensaios, premissas e métodos.</p>
+<table><tr><th>Parecer</th><th>Condição</th></tr><tr><td>Conforme para fabricação do protótipo</td><td>Nenhum item a corrigir</td></tr><tr><td>Requer correção antes da fabricação</td><td>Um ou mais itens a corrigir</td></tr></table>
+<p>O relatório não omite não conformidades. Para emitir a versão final sem correções pendentes, corrija o projeto, salve a placa e emita novamente.</p>
+<h2 class="q">8. Configurações</h2>
+<figure><img src="figuras/pt-config.jpg"><figcaption>Janela de configurações, aberta pela barra superior.</figcaption></figure>
+<table><tr><th style="width:27%">Opção</th><th>Função</th></tr>
+<tr><td><b>Escala da interface</b></td><td>Aumenta ou reduz textos e botões, de 60 % a 200 %. Atalhos: Ctrl e +, Ctrl e -, Ctrl e roda do mouse. Ctrl e 0 volta ao tamanho normal. Em escala alta, a coluna da esquerda abre pelo botão <b>Placa e condições</b>.</td></tr>
+<tr><td><b>Idioma</b></td><td>Português, inglês ou alemão, na tela e no relatório. Também está na barra superior. Na primeira abertura, vale o idioma do Windows.</td></tr>
+<tr><td><b>Modelo do Claude</b></td><td>Modelo utilizado nas próximas perguntas.</td></tr>
+<tr><td><b>Modo de vídeo</b></td><td>OpenGL é o recomendado. A mudança vale na próxima abertura do programa.</td></tr></table>
+<p><b>Troca de idioma com a placa analisada.</b> Os resultados do programa mudam na hora. Os textos escritos pelo Claude são traduzidos em uma única consulta, sem refazer a análise. As conclusões e os aceites são mantidos, e uma tradução que altere algum número é recusada. A justificativa escrita pelo responsável permanece como foi digitada.</p>
+<h2>9. Limitações</h2>
+<ul><li>A análise do Claude pode conter erro. O responsável técnico deve ler as justificativas antes de assinar o relatório.</li><li>O campo irradiado por cabos e a temperatura dentro de gabinete não são calculados.</li><li>O programa não substitui o DRC, a medição no protótipo nem os ensaios de certificação.</li></ul>
+<h2>10. Solução de problemas</h2>
+<table><tr><th>Situação</th><th>Procedimento</th></tr><tr><td>Limite de uso atingido</td><td>Verifique a conta indicada na mensagem. Selecione outro modelo, use <b>Trocar de conta</b> ou aguarde a renovação e selecione <b>Tentar novamente</b>.</td></tr><tr><td>A biblioteca de cálculo não abriu</td><td>Libere o arquivo nucleo.dll no antivírus ou instale o programa novamente.</td></tr><tr><td>Gerber recusado</td><td>Abra o arquivo original ou exporte em ODB++ ou IPC-2581.</td></tr><tr><td>Imagem 3D incompleta ou piscando</td><td>Altere o <b>Modo de vídeo</b>, em <b>Configurações</b>, e reabra o programa. O modo recomendado é o OpenGL. Se o computador não aceitar OpenGL, o programa passa sozinho para Direct3D.</td></tr><tr><td>3D indisponível</td><td>Atualize o driver de vídeo. O resultado e o relatório não são afetados.</td></tr><tr><td>Componente identificado incorretamente</td><td>Preencha o campo Valor com o código do fabricante no programa de PCB e salve.</td></tr><tr><td>O programa não abre</td><td>Envie o arquivo <b>registro.txt</b>, localizado em %APPDATA%\AnalisadorPCB.</td></tr></table>
+<p class="s">Modelos 3D: bibliotecas do KiCad, © KiCad Community e autores, licença CC-BY-SA 4.0 com exceção do KiCad (alguns modelos têm licença própria, descrita em LICENCAS-KICAD.txt, no arquivo pecas3d.zip). Leitor de Altium: olefile, BSD. Leitor de STEP: occt-import-js e Open CASCADE, LGPL 2.1.</p></body></html>

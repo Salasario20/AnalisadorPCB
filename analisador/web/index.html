@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file: qrc: blob: 'wasm-unsafe-eval'; worker-src blob:; style-src 'self' file:; font-src 'self' file:; img-src 'self' file: data: blob:; connect-src file: blob: data:">
+<title>Analisador de PCB</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header id="topo">
+  <h1>Analisador de PCB</h1>
+  <span id="nome-placa" class="suave"></span>
+  <span class="mola"></span>
+  <span class="selo" title="O programa abre o arquivo só para leitura">Somente leitura</span>
+  <label class="topo-sel" title="Modelo do Claude"><span>Modelo</span><select id="s-modelo" aria-label="Modelo do Claude"></select></label>
+  <label class="topo-sel" title="Idioma"><select id="s-idioma" aria-label="Idioma"></select></label>
+  <button id="b-config" class="botao">Configurações</button>
+  <button id="b-abrir" class="botao">Abrir placa</button>
+  <button id="b-pdf" class="botao principal" hidden>Emitir relatório</button>
+</header>
+
+<main id="entrada" hidden>
+  <div class="cartaz">
+    <h2>Conecte a sua conta do Claude</h2>
+    <p>O Claude estuda o circuito, determina o consumo, consulta os datasheets e conclui cada ponto da verificação. Sem ele não há resultado, por isso a conexão é obrigatória. O login fica guardado.</p>
+    <div id="entrada-ia"></div>
+    <div class="modelos"></div>
+    <h3>Informações sobre os dados</h3>
+    <ol>
+      <li>O login é feito na página da Anthropic. Este programa não tem acesso à senha.</li>
+      <li>O Claude recebe os nomes, os valores e as ligações dos componentes, pela conta conectada. As trilhas e as posições não são enviadas.</li>
+      <li>O arquivo da placa é aberto somente para leitura e nunca é alterado.</li>
+    </ol>
+  </div>
+</main>
+
+<main id="inicio" hidden>
+  <div class="cartaz">
+    <h2>Abrir placa</h2>
+    <p>A análise começa automaticamente e o resultado aparece quando todos os pontos estiverem concluídos.</p>
+    <button id="b-abrir2" class="botao principal grande">Abrir placa</button>
+    <div class="modelos"></div>
+    <div id="conta" hidden><span></span><button class="botao" type="button">Trocar de conta</button></div>
+    <h3>Formatos aceitos</h3>
+    <dl class="linhas formatos">
+      <dt>KiCad</dt><dd>.kicad_pcb, do KiCad 6 em diante</dd>
+      <dt>Altium</dt><dd>.PcbDoc</dd>
+      <dt>Eagle e Fusion</dt><dd>.brd, do Eagle 6 em diante</dd>
+      <dt>ODB++ e IPC-2581</dt><dd>.tgz, .zip ou .xml: exportados pela maioria dos programas de PCB</dd>
+      <dt>Allegro, PADS, P-CAD e CADSTAR</dt><dd>Conversão automática com o KiCad 10 instalado</dd>
+    </dl>
+    <p class="nota-inicio">O formato Gerber não é aceito, pois não contém a identificação dos componentes nem das redes.</p>
+    <div id="recentes" hidden><h3>Abertas recentemente</h3><div id="lista-recentes"></div></div>
+  </div>
+</main>
+
+<main id="trabalho" hidden>
+  <button id="b-esq" class="botao">Placa e condições</button>
+  <aside id="esquerda">
+    <h2>Placa</h2>
+    <div id="dados-placa"></div>
+    <details id="avisos" hidden><summary></summary></details>
+    <h2>Condições</h2>
+    <label class="campo"><span>Temperatura ambiente (°C)</span><input id="c-ambiente" inputmode="decimal"></label>
+    <label class="campo"><span>Cobre</span><select id="c-cobre"></select></label>
+    <h2>Consumo por rede</h2>
+    <div id="correntes"></div>
+    <h2>Mostrar</h2>
+    <label class="marca"><input type="checkbox" id="v-pecas" checked> Componentes</label>
+    <label class="marca"><input type="checkbox" id="v-marcas" checked> Numeração dos pontos</label>
+    <label class="marca"><input type="checkbox" id="v-nomes" checked> Identificação dos componentes</label>
+    <label class="campo"><span>Cor da placa</span><select id="c-cor">
+      <option value="azul">Azul</option><option value="verde">Verde</option><option value="preta">Preta</option><option value="vermelha">Vermelha</option><option value="branca">Branca</option>
+    </select></label>
+    <small id="estado-3d" class="suave" role="status"></small>
+    <button id="b-glb" class="botao largo" hidden title="No KiCad: Arquivo > Exportar > STEP/GLB">Carregar modelo 3D (.glb)</button>
+  </aside>
+  <section id="palco">
+    <canvas id="tela" tabindex="0" aria-label="Placa em 3D. Arraste para girar, use a roda para aproximar e clique numa peça ou trilha."></canvas>
+    <div id="mapas" role="tablist" aria-label="O que mostrar na placa"><button data-m="" class="ativa">Verificações</button><button data-m="calor">Mapa térmico</button><button data-m="loop">Laços de corrente</button><button data-m="impedancia">Impedância</button><button data-m="queda">Queda de tensão</button></div>
+    <div id="legenda" hidden><b></b><div class="barra"></div><div class="pontas"><span></span><span></span></div><small></small></div>
+    <div id="vistas"><button data-v="3d" class="botao">3D</button><button data-v="cima" class="botao">De cima</button><button data-v="baixo" class="botao">De baixo</button></div>
+    <div id="dica">Arrastar: girar · Botão direito: mover · Roda: aproximar · Clique: selecionar</div>
+    <div id="sem3d" hidden>A visualização 3D não está disponível neste computador. Os resultados e o relatório não são afetados. Atualize o driver de vídeo.</div>
+  </section>
+  <aside id="analise" hidden aria-live="polite">
+    <h2>Análise em andamento</h2>
+    <div id="an-tempo"></div>
+    <div id="an-barra" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+    <ol id="an-etapas"></ol>
+    <div id="an-texto"></div>
+    <div id="an-erro" hidden></div>
+    <button id="an-cancela" class="botao">Cancelar</button>
+  </aside>
+  <aside id="direita">
+    <div class="abas"><button id="aba-res" class="ativa">Resultado</button><button id="aba-ia">Perguntar ao Claude</button></div>
+    <div id="p-res" class="painel">
+      <div id="lista"><div id="claude" hidden></div><div id="filtros"></div><div id="itens"></div></div>
+      <div id="mapa" hidden></div>
+      <div id="cartao" hidden></div>
+    </div>
+    <div id="p-ia" class="painel" hidden>
+      <div id="conversa"></div>
+      <div id="ia-estado"></div>
+      <form id="ia-form"><textarea id="ia-texto" rows="2" placeholder="Escreva a pergunta sobre a placa" aria-label="Pergunta"></textarea><button class="botao principal">Enviar</button></form>
+    </div>
+  </aside>
+</main>
+
+<div id="fundo" hidden><div id="janela" role="dialog" aria-modal="true" aria-labelledby="jan-t"></div></div>
+<div id="espera" hidden><div><span class="giro"></span><div><div id="espera-t"></div><small id="espera-s" class="suave"></small></div></div></div>
+<div id="recado" role="status" hidden></div>
+<script src="qrc:///qtwebchannel/qwebchannel.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

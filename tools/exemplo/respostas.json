@@ -1,0 +1,230 @@
+{
+ "aviso": "Respostas escritas à mão para os prints, os PDFs de exemplo e os testes. Não são uma análise real do Claude.",
+ "consumo": {
+  "resumo": "Interface entre um barramento CAN e o computador, com conexão USB-C. A alimentação de 5 V da USB passa pelo fusível F1 e alimenta o transceptor CAN U2 e o regulador linear U3, que fornece 3,3 V ao microcontrolador U5. Os supressores U4 e D3 protegem a USB e o barramento CAN contra ESD.",
+  "pecas": [
+   {
+    "ref": "U5",
+    "tipo": "micro",
+    "codigo": "STM32G0B1CBT6",
+    "funcao": "Microcontrolador com USB e CAN FD"
+   },
+   {
+    "ref": "U2",
+    "tipo": "can",
+    "codigo": "TJA1051T/3",
+    "funcao": "Transceptor CAN"
+   },
+   {
+    "ref": "U4",
+    "tipo": "esd",
+    "codigo": "USBLC6-2SC6",
+    "funcao": "Proteção da USB"
+   }
+  ],
+  "redes": [],
+  "consumos": [],
+  "reguladores": [],
+  "conversores": [],
+  "cristais": [
+   {
+    "ref": "Y1",
+    "cl_pf": 16,
+    "motivo": "CL típico da série 5032"
+   }
+  ],
+  "premissas": [
+   "A corrente fornecida pelo gravador ligado ao J3 não está incluída."
+  ]
+ },
+ "revisao": {
+  "achados": [
+   {
+    "titulo": "Alimentação de 3,3 V do gravador em paralelo com a saída do U3",
+    "certeza": "media",
+    "texto": "O pino 1 do J3 está ligado diretamente à saída do regulador U3. Com um gravador que forneça 3,3 V e a USB conectada, as duas fontes operam em paralelo.",
+    "conserto": "Inserir jumper em série com o pino 1 do J3.",
+    "pecas": [
+     "J3",
+     "U3"
+    ],
+    "redes": [
+     "+3.3V"
+    ]
+   },
+   {
+    "titulo": "LED branco D2 com pouca margem de tensão em 3,3 V",
+    "certeza": "alta",
+    "texto": "A queda direta do LED branco é próxima da tensão de alimentação, e a corrente varia de unidade para unidade.",
+    "conserto": "Avaliar o brilho no protótipo.",
+    "pecas": [
+     "D2",
+     "R4"
+    ],
+    "redes": [
+     "+3.3V"
+    ]
+   }
+  ],
+  "bons": [
+   "Supressores de ESD na USB e no barramento CAN",
+   "Terminação de 120 Ω selecionável por chave"
+  ]
+ },
+ "decisoes": {
+  "U2 pino 3": {
+   "decisao": "corrigir",
+   "texto": "O pino 3 alimenta o estágio de saída do TJA1051, que consome até 70 mA no estado dominante. Com 11,2 mm de trilha até o C4, a indutância do laço aumenta a ondulação no pino a cada transição do barramento.",
+   "acao": "Reposicionar o C4 junto ao pino 3 do U2, com via de GND ao lado do terminal."
+  },
+  "do gravador": {
+   "decisao": "ensaio",
+   "texto": "A condição ocorre somente com gravador que forneça alimentação. O efeito depende do modelo do gravador utilizado.",
+   "acao": "Medir a corrente no pino 1 do J3 com a USB conectada. Critério de aprovação: corrente inferior a 1 mA."
+  },
+  "LED branco": {
+   "decisao": "recomendacao",
+   "texto": "O LED acende em toda a faixa de queda direta, com corrente de 1,5 a 8,8 mA. Nenhum componente opera fora do limite, e o efeito é somente a variação de brilho.",
+   "acao": "Avaliar o brilho no protótipo com o painel fechado e, se necessário, utilizar LED branco de menor queda direta."
+  },
+  "U2 pino 5": {
+   "decisao": "aceito",
+   "texto": "O pino 5 é a referência dos níveis lógicos (VIO) e consome no máximo 0,5 mA. A ondulação provocada pela distância até o C5 é desprezível nessa corrente.",
+   "acao": ""
+  },
+  "U3 pino 5": {
+   "decisao": "aceito",
+   "texto": "O TLV755P é estável com capacitor de saída a partir de 0,47 µF, e o C3 tem 2,2 µF. A distância de 6,4 mm não compromete a malha de controle.",
+   "acao": ""
+  },
+  "Y1 até": {
+   "decisao": "ensaio",
+   "texto": "O comprimento da trilha acrescenta capacitância parasita ao oscilador. O desvio de frequência depende do cristal montado e é determinado por medição.",
+   "acao": "Medir a frequência do oscilador pela saída MCO do microcontrolador. Critério de aprovação: desvio inferior a 50 ppm e partida em todas as unidades."
+  }
+ },
+ "comentarios": {
+  "calor": "A maior temperatura ocorre junto ao transceptor CAN, na condição de barramento permanentemente dominante. O plano de GND distribui o calor, e a placa opera muito abaixo do critério de 85 °C.",
+  "loop": "O maior laço pertence ao sinal CAN_S, que é estático em operação. Entre os sinais comutados, os da USB têm laço pequeno e retorno contínuo.",
+  "impedancia": "O par da USB tem comprimento inferior ao crítico para Full Speed, e o descasamento de impedância não afeta a integridade do sinal.",
+  "queda": "A queda máxima é inferior a 1 % em todas as redes, o que indica dimensionamento adequado das trilhas de alimentação."
+ },
+ "conversa": {
+  "pergunta": "Por que o C4 precisa ficar perto do pino 3 do U2?",
+  "resposta": "O pino 3 é a alimentação do estágio de saída do U2, que consome até 70 mA quando o barramento está dominante. Essa corrente liga e desliga em dezenas de nanossegundos.\n\nCom 11,2 mm de trilha até o C4, o laço calculado tem 11,1 mm² e 8 nH. A indutância se opõe à variação da corrente, e a tensão no pino oscila a cada transição.\n\nCom o C4 junto ao pino e uma via de GND ao lado, o laço diminui e o capacitor consegue fornecer a corrente a tempo."
+ },
+ "traducoes": {
+  "Interface entre um barramento CAN e o computador, com conexão USB-C. A alimentação de 5 V da USB passa pelo fusível F1 e alimenta o transceptor CAN U2 e o regulador linear U3, que fornece 3,3 V ao microcontrolador U5. Os supressores U4 e D3 protegem a USB e o barramento CAN contra ESD.": {
+   "en": "Interface between a CAN bus and a computer, with a USB-C connection. The 5 V supply from USB passes through fuse F1 and feeds the CAN transceiver U2 and the linear regulator U3, which supplies 3.3 V to the microcontroller U5. Suppressors U4 and D3 protect the USB port and the CAN bus against ESD.",
+   "de": "Schnittstelle zwischen einem CAN-Bus und dem Computer mit USB-C-Anschluss. Die 5-V-Versorgung aus dem USB läuft über die Sicherung F1 und speist den CAN-Transceiver U2 sowie den Linearregler U3, der den Mikrocontroller U5 mit 3,3 V versorgt. Die Suppressoren U4 und D3 schützen den USB-Anschluss und den CAN-Bus vor ESD."
+  },
+  "Microcontrolador com USB e CAN FD": {
+   "en": "Microcontroller with USB and CAN FD",
+   "de": "Mikrocontroller mit USB und CAN FD"
+  },
+  "Transceptor CAN": {
+   "en": "CAN transceiver",
+   "de": "CAN-Transceiver"
+  },
+  "Proteção da USB": {
+   "en": "USB protection",
+   "de": "USB-Schutz"
+  },
+  "CL típico da série 5032": {
+   "en": "Typical CL of the 5032 series",
+   "de": "Typische CL der Baureihe 5032"
+  },
+  "A corrente fornecida pelo gravador ligado ao J3 não está incluída.": {
+   "en": "The current supplied by the programmer connected to J3 is not included.",
+   "de": "Der vom Programmiergerät an J3 gelieferte Strom ist nicht enthalten."
+  },
+  "Alimentação de 3,3 V do gravador em paralelo com a saída do U3": {
+   "en": "3.3 V supply from the programmer in parallel with the U3 output",
+   "de": "3,3-V-Versorgung des Programmiergeräts parallel zum Ausgang von U3"
+  },
+  "O pino 1 do J3 está ligado diretamente à saída do regulador U3. Com um gravador que forneça 3,3 V e a USB conectada, as duas fontes operam em paralelo.": {
+   "en": "Pin 1 of J3 is connected directly to the output of regulator U3. With a programmer that supplies 3.3 V and USB connected, the two sources operate in parallel.",
+   "de": "Pin 1 von J3 ist direkt mit dem Ausgang des Reglers U3 verbunden. Liefert das Programmiergerät 3,3 V und ist USB angeschlossen, arbeiten beide Quellen parallel."
+  },
+  "Inserir jumper em série com o pino 1 do J3.": {
+   "en": "Add a jumper in series with pin 1 of J3.",
+   "de": "Einen Jumper in Reihe zu Pin 1 von J3 einfügen."
+  },
+  "LED branco D2 com pouca margem de tensão em 3,3 V": {
+   "en": "White LED D2 with little voltage margin at 3.3 V",
+   "de": "Weiße LED D2 mit geringer Spannungsreserve bei 3,3 V"
+  },
+  "A queda direta do LED branco é próxima da tensão de alimentação, e a corrente varia de unidade para unidade.": {
+   "en": "The forward voltage of the white LED is close to the supply voltage, and the current varies from unit to unit.",
+   "de": "Die Flussspannung der weißen LED liegt nahe an der Versorgungsspannung, und der Strom schwankt von Exemplar zu Exemplar."
+  },
+  "Avaliar o brilho no protótipo.": {
+   "en": "Evaluate the brightness on the prototype.",
+   "de": "Die Helligkeit am Prototyp beurteilen."
+  },
+  "Supressores de ESD na USB e no barramento CAN": {
+   "en": "ESD suppressors on USB and on the CAN bus",
+   "de": "ESD-Suppressoren an USB und am CAN-Bus"
+  },
+  "Terminação de 120 Ω selecionável por chave": {
+   "en": "120 Ω termination selectable by switch",
+   "de": "120-Ω-Abschluss per Schalter wählbar"
+  },
+  "O pino 3 alimenta o estágio de saída do TJA1051, que consome até 70 mA no estado dominante. Com 11,2 mm de trilha até o C4, a indutância do laço aumenta a ondulação no pino a cada transição do barramento.": {
+   "en": "Pin 3 feeds the output stage of the TJA1051, which draws up to 70 mA in the dominant state. With 11.2 mm of trace to C4, the loop inductance increases the ripple at the pin on every bus transition.",
+   "de": "Pin 3 speist die Ausgangsstufe des TJA1051, die im dominanten Zustand bis zu 70 mA aufnimmt. Bei 11,2 mm Leiterbahn bis C4 erhöht die Schleifeninduktivität die Welligkeit am Pin bei jedem Buswechsel."
+  },
+  "Reposicionar o C4 junto ao pino 3 do U2, com via de GND ao lado do terminal.": {
+   "en": "Move C4 next to pin 3 of U2, with a GND via beside the terminal.",
+   "de": "C4 direkt neben Pin 3 von U2 platzieren, mit einem GND-Via neben dem Anschluss."
+  },
+  "A condição ocorre somente com gravador que forneça alimentação. O efeito depende do modelo do gravador utilizado.": {
+   "en": "The condition occurs only with a programmer that supplies power. The effect depends on the programmer model used.",
+   "de": "Der Zustand tritt nur mit einem Programmiergerät auf, das Spannung liefert. Die Wirkung hängt vom verwendeten Gerät ab."
+  },
+  "Medir a corrente no pino 1 do J3 com a USB conectada. Critério de aprovação: corrente inferior a 1 mA.": {
+   "en": "Measure the current at pin 1 of J3 with USB connected. Pass criterion: current below 1 mA.",
+   "de": "Den Strom an Pin 1 von J3 bei angeschlossenem USB messen. Kriterium: Strom unter 1 mA."
+  },
+  "O LED acende em toda a faixa de queda direta, com corrente de 1,5 a 8,8 mA. Nenhum componente opera fora do limite, e o efeito é somente a variação de brilho.": {
+   "en": "The LED lights across the whole forward voltage range, with a current of 1.5 to 8.8 mA. No component operates outside its limits, and the only effect is the brightness variation.",
+   "de": "Die LED leuchtet im gesamten Bereich der Flussspannung bei einem Strom von 1,5 bis 8,8 mA. Kein Bauteil arbeitet außerhalb der Grenzwerte, und die einzige Wirkung ist die schwankende Helligkeit."
+  },
+  "Avaliar o brilho no protótipo com o painel fechado e, se necessário, utilizar LED branco de menor queda direta.": {
+   "en": "Evaluate the brightness on the prototype with the panel closed and, if necessary, use a white LED with a lower forward voltage.",
+   "de": "Die Helligkeit am Prototyp bei geschlossenem Gehäuse beurteilen und bei Bedarf eine weiße LED mit geringerer Flussspannung verwenden."
+  },
+  "O pino 5 é a referência dos níveis lógicos (VIO) e consome no máximo 0,5 mA. A ondulação provocada pela distância até o C5 é desprezível nessa corrente.": {
+   "en": "Pin 5 is the logic level reference (VIO) and draws at most 0.5 mA. The ripple caused by the distance to C5 is negligible at this current.",
+   "de": "Pin 5 ist die Referenz der Logikpegel (VIO) und nimmt höchstens 0,5 mA auf. Die durch den Abstand zu C5 verursachte Welligkeit ist bei diesem Strom vernachlässigbar."
+  },
+  "O TLV755P é estável com capacitor de saída a partir de 0,47 µF, e o C3 tem 2,2 µF. A distância de 6,4 mm não compromete a malha de controle.": {
+   "en": "The TLV755P is stable with an output capacitor from 0.47 µF, and C3 has 2.2 µF. The distance of 6.4 mm does not compromise the control loop.",
+   "de": "Der TLV755P ist ab einem Ausgangskondensator von 0,47 µF stabil, und C3 hat 2,2 µF. Der Abstand von 6,4 mm beeinträchtigt den Regelkreis nicht."
+  },
+  "O comprimento da trilha acrescenta capacitância parasita ao oscilador. O desvio de frequência depende do cristal montado e é determinado por medição.": {
+   "en": "The trace length adds parasitic capacitance to the oscillator. The frequency deviation depends on the fitted crystal and is determined by measurement.",
+   "de": "Die Leiterbahnlänge fügt dem Oszillator parasitäre Kapazität hinzu. Die Frequenzabweichung hängt vom bestückten Quarz ab und wird durch Messung bestimmt."
+  },
+  "Medir a frequência do oscilador pela saída MCO do microcontrolador. Critério de aprovação: desvio inferior a 50 ppm e partida em todas as unidades.": {
+   "en": "Measure the oscillator frequency at the MCO output of the microcontroller. Pass criterion: deviation below 50 ppm and start-up on all units.",
+   "de": "Die Oszillatorfrequenz am MCO-Ausgang des Mikrocontrollers messen. Kriterium: Abweichung unter 50 ppm und Anlauf bei allen Exemplaren."
+  },
+  "A maior temperatura ocorre junto ao transceptor CAN, na condição de barramento permanentemente dominante. O plano de GND distribui o calor, e a placa opera muito abaixo do critério de 85 °C.": {
+   "en": "The highest temperature occurs next to the CAN transceiver, with the bus permanently dominant. The GND plane spreads the heat, and the board operates far below the 85 °C criterion.",
+   "de": "Die höchste Temperatur tritt neben dem CAN-Transceiver bei dauerhaft dominantem Bus auf. Die GND-Fläche verteilt die Wärme, und die Leiterplatte arbeitet weit unter dem Kriterium von 85 °C."
+  },
+  "O maior laço pertence ao sinal CAN_S, que é estático em operação. Entre os sinais comutados, os da USB têm laço pequeno e retorno contínuo.": {
+   "en": "The largest loop belongs to the CAN_S signal, which is static in operation. Among the switching signals, those of USB have a small loop and a continuous return.",
+   "de": "Die größte Schleife gehört zum Signal CAN_S, das im Betrieb statisch ist. Unter den schaltenden Signalen haben die des USB eine kleine Schleife und einen durchgehenden Rückstrompfad."
+  },
+  "O par da USB tem comprimento inferior ao crítico para Full Speed, e o descasamento de impedância não afeta a integridade do sinal.": {
+   "en": "The USB pair is shorter than the critical length for Full Speed, and the impedance mismatch does not affect signal integrity.",
+   "de": "Das USB-Paar ist kürzer als die kritische Länge für Full Speed, und die Fehlanpassung beeinträchtigt die Signalintegrität nicht."
+  },
+  "A queda máxima é inferior a 1 % em todas as redes, o que indica dimensionamento adequado das trilhas de alimentação.": {
+   "en": "The maximum drop is below 1 % on all nets, which indicates adequate sizing of the supply traces.",
+   "de": "Der maximale Spannungsabfall liegt in allen Netzen unter 1 %, was auf eine angemessene Auslegung der Versorgungsleiterbahnen hinweist."
+  }
+ }
+}
