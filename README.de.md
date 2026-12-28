@@ -2,19 +2,46 @@
 
 *[Português](README.md) · [English](README.en.md)*
 
-Ein Windows-Programm, das eine Leiterplattendatei öffnet, in 3D zeigt, das Layout vermisst, Stromaufnahme, Wärme, Stromschleifen, Impedanz und Spannungsabfall berechnet, jeden Punkt mit dem eigenen Claude-Konto des Benutzers abschließt und einen technischen Bericht als PDF ausstellt.
+**Fehler auf der Leiterplatte finden, bevor sie in die Fertigung geht.**
 
-**Die Leiterplattendatei wird nur zum Lesen geöffnet. Weder das Programm noch die KI ändert den Entwurf.**
+Der DRC meldet keinen Fehler. Die Leiterplatte kommt an, alles wird bestückt, und dann startet sie von selbst neu, wird heiß oder verliert die Verbindung.
+
+Der Grund: Der DRC prüft, ob sich die Leiterplatte *fertigen lässt*, also Abstände, Bohrungen und fehlende Verbindungen. Er meldet nicht, dass ein Kondensator zu weit vom IC entfernt ist, dass das USB-Signal eine Lücke in der GND-Fläche kreuzt oder dass der Spannungsregler zu heiß wird. Solche Fehler zeigen sich meist erst am Labortisch, wenn die Korrektur schon eine neue Bestellung und Wochen Wartezeit bedeutet.
+
+Von Hand lässt sich das alles prüfen. Dafür muss man jedes Datenblatt öffnen, den Strom jedes Netzes addieren, Leiterbahn für Leiterbahn messen, Temperatur und Impedanz in getrennten Werkzeugen berechnen und danach den Bericht schreiben. Bei knapper Zeit fällt diese Prüfung als Erstes weg.
+
+**PCB Analyzer übernimmt diese Prüfung direkt aus der Leiterplattendatei.** Das Programm zeigt auf der 3D-Leiterplatte, wo ein Problem liegt, warum es eines ist und wie man es behebt. Am Ende steht ein technischer Bericht als PDF für Kunden oder Vorgesetzte.
 
 ![Ergebnis der Analyse auf Deutsch](docs/img/39-idioma-de.jpg)
 
+> **Der Entwurf wird nie geändert.** Die Datei wird nur zum Lesen geöffnet. Weder das Programm noch die KI greift in die Leiterplatte ein: Sie zeigen die Stelle, die Korrektur machen Sie.
+
+## Ein echtes Beispiel
+
+Eine reale Leiterplatte, eine CAN-USB-Schnittstelle mit 41 Bauteilen. Der Kondensator C4 ist im Schaltplan, liegt am richtigen Netz und scheint nah am U2 zu sein. Entlang des Kupfers sind es jedoch **11,2 mm Leiterbahn** bis zum Versorgungspin, empfohlen sind höchstens 5 mm. Der DRC kann das nicht melden, denn die Verbindung ist vorhanden.
+
+![Zu korrigierender Punkt: Die Leiterbahn zwischen Pin 3 von U2 und C4 ist hervorgehoben](docs/img/08-item-corrigir.jpg)
+
+*Oberfläche auf Portugiesisch. Das Programm gibt es auch auf Deutsch.*
+
+## So funktioniert es
+
+1. **Leiterplatte öffnen.** KiCad, Altium, Eagle, Fusion, ODB++ oder IPC-2581.
+2. **Analyse abwarten.** Das Programm misst und berechnet. Danach untersucht Claude mit Ihrem eigenen Konto die Schaltung, liest Datenblätter und schließt jeden Punkt ab.
+3. **Korrekturen ansehen.** Ein Klick auf einen Punkt führt die Kamera an die Stelle.
+4. **Bericht ausstellen.** Ein formales PDF mit Befund, Karten, Begründungen und Prüfplan.
+
+**Die Berechnung hängt nicht von der Meinung der KI ab.** Abstand, Strom, Temperatur und Impedanz stammen aus der Geometrie der Datei. Wird ein Grenzwert aus Norm oder Datenblatt überschritten, bleibt der Punkt zu korrigieren, auch wenn Claude anderer Meinung ist.
+
+## Voraussetzungen
+
 | | |
 |---|---|
-| **Version** | 0.9.4 ([Verlauf](CHANGELOG.md), auf Portugiesisch) |
-| **Sprachen** | Portugiesisch, Englisch und Deutsch: Oberfläche, Bericht, Handbuch und Installationsprogramm |
-| **Öffnet** | KiCad, Altium, Eagle, Fusion, ODB++ und IPC-2581. Allegro, PADS, P-CAD und CADSTAR mit installiertem KiCad 10 |
 | **System** | Windows 10 und 11, 64 Bit. Unter Linux aus dem Quellcode |
 | **Voraussetzung** | Ein Claude-Konto mit Claude Code (kostenpflichtiger Tarif oder API) |
+| **Öffnet** | KiCad, Altium, Eagle, Fusion, ODB++ und IPC-2581. Allegro, PADS, P-CAD und CADSTAR mit installiertem KiCad 10 |
+| **Sprachen** | Portugiesisch, Englisch und Deutsch: Oberfläche, Bericht, Handbuch und Installationsprogramm |
+| **Stand** | Version 0.9.4, in Entwicklung ([Verlauf](CHANGELOG.md), auf Portugiesisch). An einer realen Leiterplatte eingesetzt und mit 193 öffentlichen Dateien getestet |
 | **Lizenz** | [GPL-3.0 oder neuer](LICENSE) |
 
 > Die Claude zugeschriebenen Texte in den Bildern sind **von Hand geschriebene Beispielantworten** ([tools/exemplo](tools/exemplo)). Messwerte, 3D-Ansicht, Karten und PDF berechnet das Programm.
