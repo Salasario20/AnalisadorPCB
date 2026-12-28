@@ -2,32 +2,63 @@
 
 *[Português](README.md) · [Deutsch](README.de.md)*
 
-A Windows program that opens a board file, shows it in 3D, measures the layout, calculates consumption, heat, current loops, impedance and voltage drop, concludes each point with the user's own Claude account and issues a technical report in PDF.
+**Find the mistakes on your board before you send it to the fab.**
 
-**The board file is opened read-only. Neither the program nor the AI changes the design.**
+The DRC came back clean. The board arrives, you solder everything, and it resets on its own, runs hot or drops the connection.
+
+That happens because the DRC checks whether the board *can be manufactured*: clearance, hole size, missing connections. It does not tell you that a capacitor ended up far from its IC, that the USB signal crosses a gap in the GND plane or that the regulator will run too hot. Those mistakes usually show up on the bench, when fixing them already means another order, more shipping and weeks of waiting.
+
+You can check all of this by hand. It means opening every datasheet, adding up the current of each net, measuring trace by trace, working out temperature and impedance in separate tools and then writing the report. When the deadline is short, this review is the first thing to be cut.
+
+**PCB Analyzer does that review from the board file itself.** You open the design, and it shows on the 3D board where each problem is, why it matters and how to fix it. At the end it issues a technical report in PDF for your client or your manager.
 
 ![Analysis result in English](docs/img/38-idioma-en.jpg)
 
-| | |
-|---|---|
-| **Version** | 0.9.4 ([history](CHANGELOG.md), in Portuguese) |
-| **Languages** | Portuguese, English and German: screen, report, manual and installer |
-| **Opens** | KiCad, Altium, Eagle, Fusion, ODB++ and IPC-2581. Allegro, PADS, P-CAD and CADSTAR with KiCad 10 installed |
-| **System** | Windows 10 and 11, 64-bit. On Linux it runs from source |
-| **Requires** | A Claude account with Claude Code (paid plan or API) to conclude the analysis |
-| **License** | [GPL-3.0 or later](LICENSE) |
+> **Your design is never changed.** The file is opened read-only. Neither the program nor the AI touches the board: they point, and you make the fix.
 
-## What it does
+## A real example
 
-- **Measures the actual copper:** distance along the trace, narrowest point of the path, sections without GND, order between connector, suppressor and IC.
-- **Finds the consumption by itself:** adds the maximum of each component per net and follows regulators and converters back to the input.
-- **Calculates four maps:** temperature, current loops, impedance and voltage drop. The heavy calculation is written in Rust.
-- **Concludes each point:** Claude studies the circuit, reviews the connections, consults datasheets and decides each item. An exceeded standard or datasheet limit is always *To correct*, regardless of its opinion.
-- **Issues a formal document:** verdict, reasoning, maps, accepted items with justification, test plan, assumptions and methods.
+This is a real board, a CAN to USB interface with 41 components. Capacitor C4 is in the schematic, is on the right net and looks close to U2. Along the copper, however, it is **11.2 mm of trace** away from the supply pin, and the recommended maximum is 5 mm. The DRC cannot report that, because the connection exists.
+
+![Item to correct: the trace between pin 3 of U2 and capacitor C4 is highlighted](docs/img/08-item-corrigir.jpg)
+
+*Screen in Portuguese. The program is also available in English.*
+
+## What changes in your work
+
+| What you need to know | By hand | With PCB Analyzer |
+|---|---|---|
+| How much each supply draws | Open the datasheets and add IC by IC | Adds the maximum of the components and follows the regulators back to the input |
+| Whether the capacitor is close to the pin | Measure each trace in the editor | Measures along the copper, for every IC |
+| Whether the GND return path is unbroken | Switch layers and look for gaps | Shows the exact section without GND |
+| Whether a component will run hot | Calculate one by one or use a simulator | Thermal map of the whole board |
+| Whether the trace can carry the current | Find the narrowest point and use a calculator | Finds the narrowest point and compares it with the net current |
+| Impedance and voltage drop | Another calculator, trace by trace | Maps with the value of each section |
+| The document to hand over | Write it and prepare the figures | PDF with verdict, maps, justifications and test plan |
+
+## How it works
+
+1. **Open the board.** KiCad, Altium, Eagle, Fusion, ODB++ or IPC-2581.
+2. **Wait for the analysis.** The program measures and calculates. Then Claude, on your own account, studies the circuit, consults datasheets and concludes each point.
+3. **See what to fix.** Click an item, and the camera goes to that spot on the board.
+4. **Issue the report.** A formal PDF, with the person responsible and the design revision.
+
+**The calculation does not depend on the AI's opinion.** Distance, current, temperature and impedance come from the geometry in the file. If a standard or datasheet limit is exceeded, the item stays as *To correct*, even if Claude disagrees.
 
 | Thermal map | Current loops |
 |---|---|
 | ![Thermal map](docs/img/22-mapa-calor.jpg) | ![Current loop](docs/img/25-mapa-lacos-detalhe.jpg) |
+
+## Before you start
+
+| | |
+|---|---|
+| **System** | Windows 10 and 11, 64-bit. On Linux it runs from source |
+| **Requires** | A Claude account with Claude Code (paid plan or API) to conclude the analysis |
+| **Opens** | KiCad, Altium, Eagle, Fusion, ODB++ and IPC-2581. Allegro, PADS, P-CAD and CADSTAR with KiCad 10 installed |
+| **Languages** | Portuguese, English and German: screen, report, manual and installer |
+| **Status** | Version 0.9.4, in development ([history](CHANGELOG.md), in Portuguese). Used on one real board and tested with 193 public files |
+| **License** | [GPL-3.0 or later](LICENSE) |
 
 > Texts attributed to Claude in the screenshots are **sample answers**, written by hand ([tools/exemplo](tools/exemplo)). The measurements, the 3D view, the maps and the PDF are calculated by the program.
 

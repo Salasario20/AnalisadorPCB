@@ -2,29 +2,50 @@
 
 *[English](README.en.md) · [Deutsch](README.de.md)*
 
-Programa de Windows que abre o arquivo da placa, mostra em 3D, mede o desenho, calcula consumo, calor, laços de corrente, impedância e queda de tensão, conclui cada ponto com o Claude da própria pessoa e emite um relatório técnico em PDF.
+**Encontre os erros da placa antes de mandar fabricar.**
 
-**O arquivo da placa é aberto só para leitura. Nem o programa nem a IA alteram o projeto.**
+O DRC passou sem nenhum erro. A placa chega da fábrica, você solda tudo, e ela reinicia sozinha, esquenta ou perde a comunicação.
+
+Isso acontece porque o DRC confere se a placa *pode ser fabricada*: distância entre trilhas, tamanho de furo, ligação faltando. Ele não avisa que o capacitor ficou longe do CI, que o sinal da USB cruza um corte no GND ou que o regulador vai trabalhar quente demais. Esses erros costumam aparecer só na bancada, quando corrigir já significa outra fabricação, outro frete e mais semanas de espera.
+
+Dá para conferir tudo isso à mão. Só que é preciso abrir o datasheet de cada CI, somar o consumo de cada rede, medir trilha por trilha, calcular temperatura e impedância em ferramentas separadas e depois escrever o relatório. Com prazo curto, essa conferência é a primeira coisa a ser cortada.
+
+**O Analisador de PCB faz essa conferência a partir do próprio arquivo da placa.** Você abre o projeto, e ele mostra na placa em 3D onde está cada problema, por que é um problema e como corrigir. No fim, gera um relatório técnico em PDF para entregar ao cliente ou ao chefe.
 
 ![Resultado da análise com a placa em 3D, a lista de pontos e a descrição do circuito](docs/img/07-resultado.jpg)
 
-| | |
-|---|---|
-| **Versão** | 0.9.4 (veja o [histórico](CHANGELOG.md)) |
-| **Idiomas** | Português, inglês e alemão, na tela, no relatório, no manual e no instalador |
-| **Abre** | KiCad, Altium, Eagle, Fusion, ODB++ e IPC-2581. Allegro, PADS, P-CAD e CADSTAR com o KiCad 10 instalado |
-| **Sistema** | Windows 10 e 11, 64 bits. No Linux roda pelo código, sem instalador |
-| **Exige** | Uma conta do Claude com o Claude Code (plano pago ou API) para concluir a análise |
-| **Situação** | Em desenvolvimento. Usado em uma placa real e testado com 193 arquivos públicos |
-| **Licença** | [GPL-3.0 ou mais nova](LICENSE) |
+> **Seu projeto não é alterado.** O arquivo é aberto só para leitura. Nem o programa nem a IA mexem na placa: eles apontam, e quem corrige é você.
 
-## O que ele faz
+## Um exemplo real
 
-- **Mede o cobre de verdade.** Distância pela trilha, menor largura do caminho, trecho sem GND, ordem entre conector, supressor e CI. Não é uma leitura do esquema: é a geometria do arquivo.
-- **Descobre o consumo sozinho.** Soma o máximo de cada componente por rede, calcula os LEDs pelo resistor e segue reguladores e conversores até a entrada.
-- **Calcula quatro mapas.** Temperatura, laços de corrente, impedância e queda de tensão, com o cálculo pesado em Rust.
-- **Conclui cada ponto.** O Claude estuda o circuito, revisa as ligações, consulta datasheets e decide cada item. Um limite de norma ou de datasheet ultrapassado é sempre *Corrigir*, sem depender dele.
-- **Emite um documento formal.** Parecer, fundamentação, mapas, itens aceitos com justificativa, plano de ensaios, premissas e métodos.
+Esta é uma placa de verdade, uma interface CAN para USB com 41 componentes. O capacitor C4 está no esquema, está ligado na rede certa e parece perto do U2. Seguindo o cobre, porém, são **11,2 mm de trilha** até o pino de alimentação, e o recomendado é até 5 mm. O DRC não tem como acusar isso, porque a ligação existe.
+
+![Item a corrigir: a trilha entre o pino 3 do U2 e o capacitor C4 aparece destacada na placa](docs/img/08-item-corrigir.jpg)
+
+O programa mediu o caminho, destacou a trilha e explicou o efeito e a correção. Você não precisou procurar.
+
+## O que muda no seu trabalho
+
+| O que você precisa saber | Conferindo à mão | Com o Analisador |
+|---|---|---|
+| Quanto cada alimentação consome | Abrir os datasheets e somar CI por CI | Soma o consumo máximo dos componentes e segue os reguladores até a entrada |
+| Se o capacitor está perto do pino | Medir cada trilha no editor | Mede pelo cobre, em todos os CIs |
+| Se o retorno pelo GND está inteiro | Alternar camadas e procurar cortes no olho | Mostra o trecho exato em que falta GND |
+| Se algum componente vai esquentar | Calcular um por um ou usar um simulador | Mapa térmico da placa inteira |
+| Se a trilha aguenta a corrente | Achar o ponto mais estreito e usar uma calculadora | Encontra o ponto mais estreito e compara com a corrente da rede |
+| Impedância e queda de tensão | Outra calculadora, trilha por trilha | Mapas prontos, com o valor de cada trecho |
+| O documento para entregar | Escrever e montar as figuras | PDF com parecer, mapas, justificativas e plano de ensaios |
+
+## Como funciona
+
+1. **Abra a placa.** KiCad, Altium, Eagle, Fusion, ODB++ ou IPC-2581. Não é preciso preencher formulário antes.
+2. **Aguarde a análise.** O programa mede e calcula. Depois o Claude, com a sua própria conta, estuda o circuito, consulta datasheets e conclui cada ponto. O tempo previsto aparece na tela.
+3. **Veja o que corrigir.** Clique em um item, e a câmera vai até o lugar na placa.
+4. **Emita o relatório.** Um PDF formal, com o responsável técnico e a revisão do projeto.
+
+**O cálculo não depende da opinião da IA.** Distância, corrente, temperatura e impedância saem da geometria do arquivo. Se um limite de norma ou de datasheet for ultrapassado, o item fica como *Corrigir*, mesmo que o Claude discorde.
+
+## Os quatro mapas
 
 | Mapa térmico | Laços de corrente |
 |---|---|
@@ -34,11 +55,26 @@ Programa de Windows que abre o arquivo da placa, mostra em 3D, mede o desenho, c
 |---|---|
 | ![Impedância de cada trecho de trilha](docs/img/26-mapa-impedancia.jpg) | ![Queda de tensão da rede de 5 V](docs/img/29-mapa-queda-detalhe.jpg) |
 
-| Item a corrigir | Relatório em PDF |
+## O relatório
+
+Um documento de verdade, para anexar ao projeto ou apresentar em reunião. Veja o [exemplo completo, com 15 páginas](docs/Exemplo%20de%20relatorio%20tecnico.pdf).
+
+| Capa com o parecer | Resultado das verificações |
 |---|---|
-| ![Detalhes de um item a corrigir, com a trilha destacada](docs/img/08-item-corrigir.jpg) | ![Página do relatório técnico](docs/img/pdf-01.jpg) |
+| ![Capa do relatório técnico](docs/img/pdf-01.jpg) | ![Página do relatório com o resultado das verificações](docs/img/pdf-03.jpg) |
 
 > Os textos atribuídos ao Claude nos prints são **respostas de exemplo**, escritas à mão ([tools/exemplo](tools/exemplo)). As medidas, o 3D, os mapas e o PDF são o programa calculando.
+
+## Antes de instalar
+
+| | |
+|---|---|
+| **Sistema** | Windows 10 e 11, 64 bits. No Linux roda pelo código, sem instalador |
+| **Precisa de** | Uma conta do Claude com o Claude Code (plano pago ou API) para concluir a análise |
+| **Abre** | KiCad, Altium, Eagle, Fusion, ODB++ e IPC-2581. Allegro, PADS, P-CAD e CADSTAR com o KiCad 10 instalado |
+| **Idiomas** | Português, inglês e alemão, na tela, no relatório, no manual e no instalador |
+| **Situação** | Versão 0.9.4, em desenvolvimento ([histórico](CHANGELOG.md)). Usado em uma placa real e testado com [193 arquivos públicos](docs/placas-publicas.md) |
+| **Licença** | [GPL-3.0 ou mais nova](LICENSE) |
 
 ## Instalar
 
