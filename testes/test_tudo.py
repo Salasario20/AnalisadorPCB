@@ -4,6 +4,7 @@ import os
 import re
 import stat
 import sys
+from pathlib import Path
 
 import pytest
 
@@ -479,19 +480,36 @@ def test_pdf_nao_escreve_em_cima(pronta, tmp_path):
 AJUDA = "--tools --strict-mcp-config --setting-sources --output-format --system-prompt --no-session-persistence --restricted --disable-slash-commands"
 
 
-def falso(tmp_path, monkeypatch, resposta, ajuda=AJUDA, logado=True):
+def executavel(pasta, codigo):
+    """Grava um 'claude' que roda o código dado. O Windows não executa arquivo com #!, então lá sai um .exe de verdade,
+    montado como o pip monta os dele: lançador + caminho do Python + zip com o código."""
+    if sys.platform != "win32":
+        f = pasta / "claude"
+        f.write_text(f"#!{sys.executable}\n{codigo}", encoding="utf-8")
+        f.chmod(f.stat().st_mode | stat.S_IEXEC)
+        return str(f)
+    import io
+    import zipfile
+    from pip._vendor import distlib
+    z = io.BytesIO()
+    with zipfile.ZipFile(z, "w") as arq:
+        arq.writestr("__main__.py", codigo)
+    f = pasta / "claude.exe"
+    f.write_bytes((Path(distlib.__file__).parent / "t64.exe").read_bytes() + f'#!"{sys.executable}"\r\n'.encode() + z.getvalue())
+    return str(f)
+
+
+def falso(tmp_path, monkeypatch, resposta, ajuda=AJUDA, logado=True, erro=False):
     """Um 'claude' de mentira que grava como foi chamado."""
-    f = tmp_path / "claude"
-    f.write_text(f"""#!{sys.executable}
-import sys, json, os
+    f = executavel(tmp_path, f"""import sys, json, os
+sys.stdin.reconfigure(encoding='utf-8'); sys.stdout.reconfigure(encoding='utf-8')
 a = sys.argv[1:]
 if a == ['--help']: print({ajuda!r}); sys.exit()
 if a[:2] == ['auth', 'status']: print(json.dumps(dict(loggedIn={logado}))); sys.exit(0 if {logado} else 1)
 json.dump(dict(args=a, entrada=sys.stdin.read(), pasta=os.listdir('.')), open({str(tmp_path / 'chamada.json')!r}, 'w'))
-print(json.dumps(dict(type='result', is_error=False, result={resposta!r})))
+print(json.dumps(dict(type='result', is_error={erro}, result={resposta!r})))
 """)
-    f.chmod(f.stat().st_mode | stat.S_IEXEC)
-    monkeypatch.setattr(ia, "achar", lambda: str(f))
+    monkeypatch.setattr(ia, "achar", lambda: f)
     return lambda: json.loads((tmp_path / "chamada.json").read_text())
 
 
@@ -601,19 +619,18 @@ def test_terminal_do_windows(monkeypatch):
 
 
 def test_limite_do_plano_explica(tmp_path, monkeypatch):
-    falso(tmp_path, monkeypatch, "x")
-    f = tmp_path / "claude"
-    f.write_text(f.read_text().replace("is_error=False", "is_error=True").replace("result='x'", "result='You have hit your usage limit'"))
+    falso(tmp_path, monkeypatch, "You have hit your usage limit", erro=True)
     with pytest.raises(ia.ErroIA, match="limite de uso"):
         ia.testar()
 
 
 def test_claude_que_nao_responde_nao_prende(tmp_path, monkeypatch):
     import time
-    f = tmp_path / "claude"
-    f.write_text(f"#!{sys.executable}\nimport sys, subprocess, time\nif sys.argv[1:] == ['--help']: print({AJUDA!r}); sys.exit()\nsubprocess.Popen(['sleep', '20']); time.sleep(20)\n")
-    f.chmod(0o755)
-    monkeypatch.setattr(ia, "achar", lambda: str(f))
+    f = executavel(tmp_path, f"""import sys, subprocess, time
+if sys.argv[1:] == ['--help']: print({AJUDA!r}); sys.exit()
+subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(20)']); time.sleep(20)
+""")
+    monkeypatch.setattr(ia, "achar", lambda: f)
     t = time.time()
     with pytest.raises(ia.ErroIA, match="tempo de resposta"):
         ia.chamar("oi", limite=2)
