@@ -1,0 +1,91 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><title>PCB Analyzer: Handbuch</title><style>
+@font-face{font-family:Inter;font-weight:500;src:url(../analisador/web/fontes/Inter-500.ttf)}@font-face{font-family:Inter;font-weight:800;src:url(../analisador/web/fontes/Inter-800.ttf)}
+body{font:500 11.5pt/1.55 Inter;color:#15191c;margin:0}h1{font-size:28pt;line-height:1.15;margin:0 0 4pt}h2{font-size:17pt;margin:22pt 0 6pt;break-after:avoid}h3{font-size:12.5pt;margin:14pt 0 3pt;break-after:avoid}
+b,th{font-weight:800}p,li{margin:4pt 0}ol,ul{padding-left:18pt;margin:4pt 0}img{width:100%;border-radius:8px;margin:8pt 0 2pt;display:block}figure{margin:0;break-inside:avoid}figcaption,.s{color:#4d585f;font-size:10pt}
+table{border-collapse:collapse;width:100%;margin:8pt 0;font-size:10.5pt}th,td{text-align:left;vertical-align:top;padding:6pt 8pt 6pt 0;border-bottom:1px solid #d5dbde}th{border-bottom:2px solid #15191c}tr{break-inside:avoid}
+.c{background:#e5f5ec;border-radius:9px;padding:9pt 13pt;margin:11pt 0;break-inside:avoid}.q{break-before:page}
+</style></head><body>
+<h1>PCB Analyzer</h1><p class="s">Benutzerhandbuch · Version 0.9.4</p>
+<p>PCB Analyzer prüft den Entwurf einer Leiterplatte anhand der Originaldatei. Das Programm vermisst das Kupfer, berechnet Stromaufnahme, Temperatur, Stromschleifen, Impedanz und Spannungsabfall, prüft die Netzliste mit Claude und stellt einen technischen Bericht als PDF aus. In Windows erscheint das Programm als <b>Analisador de PCB</b>.</p>
+<div class="c"><b>Die Leiterplattendatei wird nie verändert.</b> Sie wird nur zum Lesen geöffnet. Die Korrekturen sind schriftliche Empfehlungen, die vom Entwickler umgesetzt werden.</div>
+<h2>1. Verbindung mit Claude</h2>
+<p>Die Verbindung ist erforderlich, da Claude jeden Prüfpunkt abschließt. Benötigt werden Internetzugang, <b>Claude Code</b> (das offizielle Programm von Anthropic) und ein kostenpflichtiger Claude-Tarif oder ein API-Konto. Der Verbrauch wird dem verbundenen Konto belastet.</p>
+<ol><li>Wählen Sie auf dem ersten Bildschirm <b>Claude Code installieren und verbinden</b>. Das offizielle Installationsprogramm öffnet sich in einem Terminalfenster und benötigt einige Minuten.</li><li>Der Browser öffnet die Seite von Anthropic. Melden Sie sich dort an. Das Programm hat keinen Zugriff auf das Passwort.</li><li>Die Verbindung wird automatisch erkannt und bleibt gespeichert.</li></ol>
+<h3>Auswahl des Modells</h3>
+<table><tr><th>Modell</th><th>Empfehlung</th></tr><tr><td><b>Opus</b></td><td>Empfohlen. Ausgewogen zwischen Gründlichkeit und Tarifverbrauch.</td></tr><tr><td><b>Sonnet</b></td><td>Geringster Tarifverbrauch. Geeignet für einfache Leiterplatten.</td></tr><tr><td><b>Fable</b></td><td>Höchste Analysefähigkeit und höchster Tarifverbrauch.</td></tr></table>
+<p>Verwendet wird die neueste für das Konto verfügbare Version jeder Familie. Das Modell, das die Analyse ausgeführt hat, erscheint im Ergebnis und im Bericht. Das Modell kann jederzeit im Feld <b>Modell</b> der oberen Leiste gewechselt werden: Während der Analyse gilt es ab dem nächsten Schritt, danach für die folgenden Fragen. <b>Analyse wiederholen</b> unter Merkmale und Annahmen wiederholt die gesamte Analyse mit dem ausgewählten Modell. Ist ein Modell nicht im Tarif enthalten, meldet das Programm dies und ermöglicht eine andere Auswahl.</p>
+<p>Das verwendete Konto erscheint auf dem Startbildschirm. <b>Konto wechseln</b> trennt das aktuelle Konto und öffnet eine neue Anmeldung. Der Wechsel gilt auch für Claude Code im Terminal und in VS Code.</p>
+<p><b>Gesendete Daten:</b> Namen, Werte, Gehäuse und Verbindungen der Bauteile sowie die Prüfergebnisse. Leiterbahnen und Positionen werden nicht gesendet. Bei der Datenblattabfrage werden nur Bauteilnummer und Gehäuse im Internet gesucht. Verwenden Sie das Programm nicht mit Leiterplatten, deren Vertraulichkeit dies ausschließt.</p>
+<h2>2. Öffnen der Leiterplatte</h2>
+<p>Wählen Sie <b>Leiterplatte öffnen</b> oder ziehen Sie die Datei in das Fenster.</p>
+<table><tr><th>Programm</th><th>Datei</th><th>Hinweis</th></tr>
+<tr><td><b>KiCad</b></td><td>.kicad_pcb</td><td>KiCad 6 oder neuer. Füllen Sie die Kupferflächen (Taste B) und speichern Sie vor dem Öffnen.</td></tr>
+<tr><td><b>Altium</b></td><td>.PcbDoc</td><td>Die in der Datei enthaltenen 3D-Modelle werden verwendet.</td></tr>
+<tr><td><b>Eagle, Fusion</b></td><td>.brd</td><td>Eagle 6 oder neuer.</td></tr>
+<tr><td><b>ODB++</b></td><td>.tgz, .zip oder Ordner</td><td>Export aus den meisten Leiterplattenprogrammen.</td></tr>
+<tr><td><b>IPC-2581</b></td><td>.xml, .cvg</td><td>Export aus den meisten Leiterplattenprogrammen.</td></tr>
+<tr><td><b>Allegro, PADS, P-CAD, CADSTAR</b></td><td>.brd, .asc, .pcb, .cpa</td><td>Erfordert KiCad 10, das eine Kopie der Datei konvertiert.</td></tr></table>
+<p>Das Gerber-Format wird nicht unterstützt, da es weder Bauteile noch Netze benennt.</p>
+<h2 class="q">3. Analyse</h2>
+<p>Die Analyse startet automatisch. Das Ergebnis wird erst angezeigt, wenn alle Punkte abgeschlossen sind.</p>
+<figure><img src="figuras/de-etapas.jpg" style="width:86%"><figcaption>Analyseschritte und voraussichtliche Restzeit.</figcaption></figure>
+<table><tr><th>Schritt</th><th>Inhalt</th></tr>
+<tr><td>Untersuchung der Schaltung und Stromaufnahme</td><td>Funktion der Leiterplatte, Versorgungsstruktur, Spannungen und maximale Stromaufnahme jedes Bauteils.</td></tr>
+<tr><td>Prüfung der Verbindungen</td><td>Versorgung, Konfigurationspins, Pull-up- und Pull-down-Widerstände, Logikpegel und Schutzbeschaltung.</td></tr>
+<tr><td>Abfrage der Datenblätter</td><td>Bis zu 6 Bauteile nach Relevanz. Ein Wert wird nur übernommen, wenn die Textstelle in der PDF-Datei des Herstellers gefunden wird.</td></tr>
+<tr><td>Berechnung der Karten</td><td>Temperatur, Stromschleifen, Impedanz und Spannungsabfall.</td></tr>
+<tr><td>Abschluss jedes Punktes</td><td>Entscheidung und technische Begründung für jeden Punkt, der das Kriterium nicht erfüllt.</td></tr></table>
+<p><b>Voraussichtliche Zeit.</b> Sie wird aus der Größe der Leiterplatte berechnet und anhand der auf diesem Computer gemessenen Zeiten angepasst. Die erste Schätzung ist ungefähr.</p>
+<p>Die Analyse wird gespeichert, und die Leiterplatte öffnet sich beim nächsten Mal direkt mit dem Ergebnis. Wird die Analyse unterbrochen, werden abgeschlossene Schritte nicht wiederholt.</p>
+<h2 class="q">4. Ergebnis</h2>
+<figure><img src="figuras/de-resultado.jpg"><figcaption>Beschreibung der Schaltung, Anzahl je Status und Punkteliste (Beispieldaten).</figcaption></figure>
+<table><tr><th>Status</th><th>Bedeutung</th></tr>
+<tr><td><b>Zu korrigieren</b></td><td>Abweichung, die vor der Fertigung korrigiert werden muss.</td></tr>
+<tr><td><b>Empfehlung</b></td><td>Verbesserung, die die Fertigung nicht verhindert: Die Leiterplatte funktioniert, und nichts arbeitet außerhalb der Grenzwerte. Das Gesamturteil bleibt unverändert.</td></tr>
+<tr><td><b>Prüfung</b></td><td>Größe, die nur durch Messung am Prototyp bestätigt werden kann. Der Punkt nennt Verfahren und Annahmekriterium.</td></tr>
+<tr><td><b>Akzeptiert</b></td><td>Das allgemeine Kriterium wurde nicht erfüllt, aber für diese Schaltung liegt eine dokumentierte technische Begründung vor.</td></tr>
+<tr><td><b>Konform</b></td><td>Erfüllt das Kriterium.</td></tr></table>
+<p>Ein mit bestätigtem Wert überschrittener Grenzwert aus Datenblatt oder Norm wird immer als <b>Zu korrigieren</b> eingestuft, unabhängig von der Bewertung durch Claude. Ein mit geschätztem Wert überschrittener Grenzwert wird nie automatisch akzeptiert.</p>
+<p><b>3D-Ansicht:</b> Ziehen dreht, die rechte Taste verschiebt und das Rad zoomt. Ein Klick auf Bauteil, Leiterbahn oder Nummer öffnet die Details.</p>
+<figure><img src="figuras/de-item.jpg"><figcaption>Details eines Punktes mit technischer Begründung und empfohlener Korrektur.</figcaption></figure>
+<h3>Freigabe durch die verantwortliche Person</h3>
+<p>Bei einem zu korrigierenden oder zu prüfenden Punkt erfasst <b>Mit Begründung akzeptieren</b> die Entscheidung des Entwicklers. Der Bericht kennzeichnet diese Freigabe als von der verantwortlichen Person erfasst.</p>
+<h3>Korrekturzyklus</h3>
+<p>Lassen Sie das Programm während der Korrektur geöffnet. Beim Speichern der Leiterplatte wird das Layout neu vermessen, und nur die geänderten Punkte werden neu bewertet. Ändert sich die Schaltung, wählen Sie <b>Erneut analysieren</b>.</p>
+<h2 class="q">5. Karten</h2>
+<figure><img src="figuras/de-calor.jpg"><figcaption>Temperaturkarte bei gleichzeitiger maximaler Stromaufnahme.</figcaption></figure>
+<table><tr><th>Karte</th><th>Größe</th><th>Verfahren</th></tr>
+<tr><td>Temperatur</td><td>Oberflächentemperatur der Leiterplatte</td><td>Wärmeleitung in Kupfer und FR-4 mit freier Konvektion</td></tr>
+<tr><td>Stromschleifen</td><td>Fläche und Induktivität der Schleife, Feld in 3 m</td><td>Rückstrom auf dem Pfad der geringsten Induktivität im GND</td></tr>
+<tr><td>Impedanz</td><td>Wellenwiderstand jedes Abschnitts</td><td>Microstrip, Koplanarleitung mit Fläche und Stripline</td></tr>
+<tr><td>Spannungsabfall</td><td>Verlust zwischen Quelle und jeder Last</td><td>Widerstandsnetz des Kupfers mit Durchkontaktierungen</td></tr></table>
+<figure><img src="figuras/de-laco.jpg"><figcaption>Stromschleife: Signal orange, Rückpfad blau.</figcaption></figure>
+<h2 class="q">6. Prüfungen und Kriterien</h2>
+<table><tr><th style="width:30%">Prüfung</th><th>Messgröße</th><th style="width:27%">Kriterium</th></tr>
+<tr><td><b>Entkopplung der Versorgung</b></td><td>Abstand entlang des Kupfers zwischen Versorgungspin und nächstem Kondensator</td><td>5 mm (gute Praxis); Mindestwert des Datenblatts, falls gefordert</td></tr>
+<tr><td><b>Rückstrompfad über GND</b></td><td>Längster Signalabschnitt ohne benachbartes GND</td><td>2 mm bei schnellen Signalen, 5 mm bei den übrigen (gute Praxis)</td></tr>
+<tr><td><b>ESD-Schutz</b></td><td>Abstand und Reihenfolge von Steckverbinder, Suppressor und IC</td><td>15 mm, vor dem IC (gute Praxis)</td></tr>
+<tr><td><b>Strombelastbarkeit</b></td><td>Schmalster Abschnitt zwischen Quelle und Last</td><td>IPC-2221, Erwärmung von 10 °C</td></tr>
+<tr><td><b>Wärmeabfuhr der Regler</b></td><td>Berechnete Sperrschichttemperatur</td><td>Datenblatt des Bauteils</td></tr>
+<tr><td><b>Quarzschaltung</b></td><td>Leiterbahnlänge und Lastkapazität</td><td>10 mm (gute Praxis) und CL des Quarzes</td></tr>
+<tr><td><b>CAN-Abschluss</b></td><td>Vorhandensein des Widerstands zwischen CANH und CANL</td><td>ISO 11898-2</td></tr>
+<tr><td><b>Schaltungsprüfung</b></td><td>Analyse der Netzliste</td><td>Begründeter Abschluss jedes Punktes</td></tr></table>
+<h3>Stromaufnahme und Parameter</h3>
+<p>Die Stromaufnahme jedes Netzes ist die Summe der Maximalwerte der gleichzeitig betriebenen Bauteile. Wählen Sie das Netz in der linken Spalte, um die Berechnung zu sehen. Die Werte können durch Messungen ersetzt werden: Ein eingegebener Wert hat Vorrang vor Datenblatt und Schätzung.</p>
+<h2>7. Technischer Bericht</h2>
+<p>Wählen Sie <b>Bericht ausstellen</b> und geben Sie verantwortliche Person, Unternehmen, Projekt und Revision ein. Das Dokument enthält Kennzeichnung und Beurteilung, Beschreibung der Schaltung, Ergebnis je Prüfung, Korrekturen, Analysen zu Temperatur, Schleifen, Impedanz und Spannungsabfall, Stromaufnahme, mit Begründung akzeptierte Punkte, Prüfplan, Annahmen und Verfahren.</p>
+<table><tr><th>Beurteilung</th><th>Bedingung</th></tr><tr><td>Konform für die Prototypenfertigung</td><td>Kein zu korrigierender Punkt</td></tr><tr><td>Korrektur vor der Fertigung erforderlich</td><td>Ein oder mehrere zu korrigierende Punkte</td></tr></table>
+<p>Der Bericht lässt keine Abweichungen aus. Um die endgültige Version ohne ausstehende Korrekturen auszustellen, korrigieren Sie den Entwurf, speichern Sie die Leiterplatte und stellen Sie den Bericht erneut aus.</p>
+<h2 class="q">8. Einstellungen</h2>
+<figure><img src="figuras/de-config.jpg"><figcaption>Einstellungsfenster, geöffnet über die obere Leiste.</figcaption></figure>
+<table><tr><th style="width:27%">Option</th><th>Funktion</th></tr>
+<tr><td><b>Skalierung der Oberfläche</b></td><td>Vergrößert oder verkleinert Texte und Schaltflächen von 60 % bis 200 %. Tastenkürzel: Strg und +, Strg und -, Strg und Mausrad. Strg und 0 stellt die normale Größe wieder her. Bei hoher Skalierung öffnet sich die linke Spalte über <b>Leiterplatte und Bedingungen</b>.</td></tr>
+<tr><td><b>Sprache</b></td><td>Portugiesisch, Englisch oder Deutsch, in Oberfläche und Bericht. Auch in der oberen Leiste verfügbar. Beim ersten Start gilt die Sprache von Windows.</td></tr>
+<tr><td><b>Claude-Modell</b></td><td>Für die nächsten Fragen verwendetes Modell.</td></tr>
+<tr><td><b>Videomodus</b></td><td>OpenGL wird empfohlen. Die Änderung gilt ab dem nächsten Programmstart.</td></tr></table>
+<p><b>Sprachwechsel bei einer analysierten Leiterplatte.</b> Die Ergebnisse des Programms wechseln sofort. Die von Claude verfassten Texte werden in einer einzigen Anfrage übersetzt, ohne die Analyse zu wiederholen. Beurteilungen und Freigaben bleiben erhalten, und eine Übersetzung, die eine Zahl verändert, wird abgelehnt. Die von der verantwortlichen Person verfasste Begründung bleibt wie eingegeben.</p>
+<h2>9. Einschränkungen</h2>
+<ul><li>Die Analyse durch Claude kann Fehler enthalten. Die verantwortliche Person muss die Begründungen vor der Unterzeichnung des Berichts lesen.</li><li>Das von Kabeln abgestrahlte Feld und die Temperatur in einem Gehäuse werden nicht berechnet.</li><li>Das Programm ersetzt weder den DRC noch die Messung am Prototyp oder die Zertifizierungsprüfungen.</li></ul>
+<h2>10. Fehlerbehebung</h2>
+<table><tr><th>Situation</th><th>Vorgehen</th></tr><tr><td>Nutzungslimit erreicht</td><td>Prüfen Sie das in der Meldung genannte Konto. Wählen Sie ein anderes Modell, verwenden Sie <b>Konto wechseln</b>, oder warten Sie die Erneuerung ab und wählen Sie <b>Erneut versuchen</b>.</td></tr><tr><td>Die Berechnungsbibliothek wurde nicht geöffnet</td><td>Geben Sie die Datei nucleo.dll im Virenschutz frei oder installieren Sie das Programm erneut.</td></tr><tr><td>Gerber abgelehnt</td><td>Öffnen Sie die Originaldatei oder exportieren Sie nach ODB++ oder IPC-2581.</td></tr><tr><td>3D-Bild unvollständig oder flackernd</td><td>Ändern Sie den <b>Videomodus</b> unter <b>Einstellungen</b> und starten Sie das Programm neu. OpenGL wird empfohlen. Unterstützt der Computer kein OpenGL, wechselt das Programm selbst zu Direct3D.</td></tr><tr><td>3D nicht verfügbar</td><td>Aktualisieren Sie den Grafiktreiber. Ergebnis und Bericht sind nicht betroffen.</td></tr><tr><td>Bauteil falsch erkannt</td><td>Tragen Sie im Leiterplattenprogramm die Herstellernummer in das Feld Wert ein und speichern Sie.</td></tr><tr><td>Das Programm startet nicht</td><td>Senden Sie die Datei <b>registro.txt</b> aus %APPDATA%\AnalisadorPCB.</td></tr></table>
+<p class="s">3D-Modelle: KiCad-Bibliotheken, © KiCad Community und Autoren, Lizenz CC-BY-SA 4.0 mit KiCad-Ausnahme (einige Modelle haben eine eigene Lizenz, beschrieben in LICENCAS-KICAD.txt in pecas3d.zip). Altium-Leser: olefile, BSD. STEP-Leser: occt-import-js und Open CASCADE, LGPL 2.1.</p></body></html>

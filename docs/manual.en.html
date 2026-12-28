@@ -1,0 +1,91 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>PCB Analyzer: manual</title><style>
+@font-face{font-family:Inter;font-weight:500;src:url(../analisador/web/fontes/Inter-500.ttf)}@font-face{font-family:Inter;font-weight:800;src:url(../analisador/web/fontes/Inter-800.ttf)}
+body{font:500 11.5pt/1.55 Inter;color:#15191c;margin:0}h1{font-size:28pt;line-height:1.15;margin:0 0 4pt}h2{font-size:17pt;margin:22pt 0 6pt;break-after:avoid}h3{font-size:12.5pt;margin:14pt 0 3pt;break-after:avoid}
+b,th{font-weight:800}p,li{margin:4pt 0}ol,ul{padding-left:18pt;margin:4pt 0}img{width:100%;border-radius:8px;margin:8pt 0 2pt;display:block}figure{margin:0;break-inside:avoid}figcaption,.s{color:#4d585f;font-size:10pt}
+table{border-collapse:collapse;width:100%;margin:8pt 0;font-size:10.5pt}th,td{text-align:left;vertical-align:top;padding:6pt 8pt 6pt 0;border-bottom:1px solid #d5dbde}th{border-bottom:2px solid #15191c}tr{break-inside:avoid}
+.c{background:#e5f5ec;border-radius:9px;padding:9pt 13pt;margin:11pt 0;break-inside:avoid}.q{break-before:page}
+</style></head><body>
+<h1>PCB Analyzer</h1><p class="s">User manual · Version 0.9.4</p>
+<p>PCB Analyzer verifies the design of a printed circuit board from its original file. The program measures the copper, calculates consumption, temperature, current loops, impedance and voltage drop, reviews the netlist with Claude and issues a technical report in PDF. In Windows, the program appears as <b>Analisador de PCB</b>.</p>
+<div class="c"><b>The board file is never changed.</b> It is opened read-only. The corrections are written recommendations, to be applied by the designer.</div>
+<h2>1. Connecting to Claude</h2>
+<p>The connection is mandatory, because Claude concludes each point of the verification. The following are required: internet access, <b>Claude Code</b> (the official program by Anthropic) and a paid Claude plan or an API account. Usage is charged to the connected account.</p>
+<ol><li>On the first screen, select <b>Install Claude Code and connect</b>. The official installer opens in a terminal window and takes a few minutes.</li><li>The browser opens the Anthropic page. Log in on that page. The program has no access to the password.</li><li>The connection is detected automatically and is remembered.</li></ol>
+<h3>Choosing the model</h3>
+<table><tr><th>Model</th><th>Recommended use</th></tr><tr><td><b>Opus</b></td><td>Recommended. Balance between rigor and plan usage.</td></tr><tr><td><b>Sonnet</b></td><td>Lowest plan usage. Suitable for simple boards.</td></tr><tr><td><b>Fable</b></td><td>Highest analysis capability and highest plan usage.</td></tr></table>
+<p>The most recent version of each family available to the account is used. The model that performed the analysis appears in the result and in the report. The model can be changed at any time in the <b>Model</b> field of the top bar: during the analysis, it applies from the next step; afterwards, it applies to the following questions. <b>Repeat analysis</b>, under Characteristics and assumptions, repeats the whole analysis with the selected model. If a model is not included in the plan, the program reports it and allows another selection.</p>
+<p>The account in use appears on the start screen. <b>Switch account</b> disconnects the current account and opens a new login. The change also applies to Claude Code in the terminal and in VS Code.</p>
+<p><b>Data sent:</b> names, values, packages and connections of the components, and the results of the checks. Traces and positions are not sent. For datasheet lookups, only the part number and package are searched on the internet. Do not use the program with boards whose confidentiality prevents this.</p>
+<h2>2. Opening the board</h2>
+<p>Select <b>Open board</b> or drag the file into the window.</p>
+<table><tr><th>Program</th><th>File</th><th>Remark</th></tr>
+<tr><td><b>KiCad</b></td><td>.kicad_pcb</td><td>KiCad 6 or later. Fill the copper zones (key B) and save before opening.</td></tr>
+<tr><td><b>Altium</b></td><td>.PcbDoc</td><td>The 3D models contained in the file are used.</td></tr>
+<tr><td><b>Eagle, Fusion</b></td><td>.brd</td><td>Eagle 6 or later.</td></tr>
+<tr><td><b>ODB++</b></td><td>.tgz, .zip or folder</td><td>Exported by most PCB programs.</td></tr>
+<tr><td><b>IPC-2581</b></td><td>.xml, .cvg</td><td>Exported by most PCB programs.</td></tr>
+<tr><td><b>Allegro, PADS, P-CAD, CADSTAR</b></td><td>.brd, .asc, .pcb, .cpa</td><td>Requires KiCad 10, which converts a copy of the file.</td></tr></table>
+<p>The Gerber format is not supported, because it does not identify components or nets.</p>
+<h2 class="q">3. Analysis</h2>
+<p>The analysis starts automatically. The result is shown only when all points are concluded.</p>
+<figure><img src="figuras/en-etapas.jpg" style="width:86%"><figcaption>Analysis steps and estimated time remaining.</figcaption></figure>
+<table><tr><th>Step</th><th>Content</th></tr>
+<tr><td>Study of the circuit and its consumption</td><td>Function of the board, power architecture, voltages and maximum consumption of each component.</td></tr>
+<tr><td>Review of the connections</td><td>Supply, configuration pins, pull-up and pull-down resistors, logic levels and protections.</td></tr>
+<tr><td>Datasheet lookup</td><td>Up to 6 components, in order of relevance. A value is applied only when the excerpt is found in the manufacturer PDF.</td></tr>
+<tr><td>Map calculation</td><td>Thermal, current loops, impedance and voltage drop.</td></tr>
+<tr><td>Conclusion of each point</td><td>Decision and technical rationale for each item that did not meet the criterion.</td></tr></table>
+<p><b>Estimated time.</b> It is calculated from the size of the board and adjusted by the time measured in previous analyses on this computer. The first estimate is approximate.</p>
+<p>The analysis is stored, and the board opens directly at the result the next time. If the analysis is interrupted, the completed steps are not repeated.</p>
+<h2 class="q">4. Result</h2>
+<figure><img src="figuras/en-resultado.jpg"><figcaption>Circuit description, count per status and list of items (example data).</figcaption></figure>
+<table><tr><th>Status</th><th>Meaning</th></tr>
+<tr><td><b>To correct</b></td><td>Nonconformity that must be corrected before manufacturing.</td></tr>
+<tr><td><b>Recommendation</b></td><td>Improvement that does not prevent fabrication: the board works and nothing operates outside its limits. It does not change the verdict.</td></tr>
+<tr><td><b>Test</b></td><td>Quantity that can only be confirmed by measurement on the prototype. The item states the procedure and the acceptance criterion.</td></tr>
+<tr><td><b>Accepted</b></td><td>The general criterion was not met, but there is a recorded technical justification for this circuit.</td></tr>
+<tr><td><b>Compliant</b></td><td>Meets the criterion.</td></tr></table>
+<p>A datasheet or standard limit exceeded with a confirmed value is always classified as <b>To correct</b>, regardless of the evaluation by Claude. A limit exceeded with an estimated value is never accepted automatically.</p>
+<p><b>3D view:</b> dragging rotates, the right button pans and the wheel zooms. Clicking a component, trace or number opens the details.</p>
+<figure><img src="figuras/en-item.jpg"><figcaption>Item details, with technical rationale and recommended correction.</figcaption></figure>
+<h3>Acceptance by the responsible engineer</h3>
+<p>For an item to correct or test, <b>Accept with justification</b> records the decision of the designer. The report identifies this acceptance as recorded by the responsible engineer.</p>
+<h3>Correction cycle</h3>
+<p>Keep the program open while correcting the design. When the board is saved, the layout is measured again and only the changed points are evaluated again. If the circuit changes, select <b>Analyze again</b>.</p>
+<h2 class="q">5. Maps</h2>
+<figure><img src="figuras/en-calor.jpg"><figcaption>Thermal map with simultaneous maximum consumption.</figcaption></figure>
+<table><tr><th>Map</th><th>Quantity</th><th>Method</th></tr>
+<tr><td>Thermal</td><td>Board surface temperature</td><td>Conduction in copper and FR-4, with natural convection</td></tr>
+<tr><td>Current loops</td><td>Loop area and inductance, field at 3 m</td><td>Return along the path of lowest inductance in the GND</td></tr>
+<tr><td>Impedance</td><td>Characteristic impedance of each section</td><td>Microstrip, coplanar waveguide with plane and stripline</td></tr>
+<tr><td>Voltage drop</td><td>Loss between the source and each load</td><td>Resistive mesh of the copper, with vias</td></tr></table>
+<figure><img src="figuras/en-laco.jpg"><figcaption>Current loop: signal in orange, return in blue.</figcaption></figure>
+<h2 class="q">6. Checks and criteria</h2>
+<table><tr><th style="width:30%">Check</th><th>Measurement</th><th style="width:27%">Criterion</th></tr>
+<tr><td><b>Supply decoupling</b></td><td>Distance along the copper between the supply pin and the nearest capacitor</td><td>5 mm (good practice); minimum datasheet value, when required</td></tr>
+<tr><td><b>Return path through GND</b></td><td>Longest section of the signal without adjacent GND</td><td>2 mm for fast signals and 5 mm for the others (good practice)</td></tr>
+<tr><td><b>ESD protection</b></td><td>Distance and order of connector, suppressor and IC</td><td>15 mm, before the IC (good practice)</td></tr>
+<tr><td><b>Current-carrying capacity</b></td><td>Narrowest section between source and load</td><td>IPC-2221, temperature rise of 10 °C</td></tr>
+<tr><td><b>Regulator dissipation</b></td><td>Calculated junction temperature</td><td>Component datasheet</td></tr>
+<tr><td><b>Crystal circuit</b></td><td>Trace length and load capacitance</td><td>10 mm (good practice) and crystal CL</td></tr>
+<tr><td><b>CAN termination</b></td><td>Presence of the resistor between CANH and CANL</td><td>ISO 11898-2</td></tr>
+<tr><td><b>Circuit review</b></td><td>Netlist analysis</td><td>Substantiated conclusion for each point</td></tr></table>
+<h3>Consumption and parameters</h3>
+<p>The consumption of each net is the sum of the maximum of the components operating simultaneously. Select the net in the left column to see the calculation. The values can be replaced by measurements: an entered value takes precedence over the datasheet and the estimate.</p>
+<h2>7. Technical report</h2>
+<p>Select <b>Issue report</b> and fill in responsible engineer, company, project and revision. The document contains identification and conclusion, circuit description, result per check, corrections, thermal, loop, impedance and voltage drop analyses, consumption, items accepted with justification, test plan, assumptions and methods.</p>
+<table><tr><th>Conclusion</th><th>Condition</th></tr><tr><td>Compliant for prototype manufacturing</td><td>No item to correct</td></tr><tr><td>Requires correction before manufacturing</td><td>One or more items to correct</td></tr></table>
+<p>The report does not omit nonconformities. To issue the final version without pending corrections, correct the design, save the board and issue the report again.</p>
+<h2 class="q">8. Settings</h2>
+<figure><img src="figuras/en-config.jpg"><figcaption>Settings window, opened from the top bar.</figcaption></figure>
+<table><tr><th style="width:27%">Option</th><th>Function</th></tr>
+<tr><td><b>Interface scale</b></td><td>Enlarges or reduces texts and buttons, from 60 % to 200 %. Shortcuts: Ctrl and +, Ctrl and -, Ctrl and mouse wheel. Ctrl and 0 restores the normal size. At a high scale, the left column opens with the <b>Board and conditions</b> button.</td></tr>
+<tr><td><b>Language</b></td><td>Portuguese, English or German, in the interface and the report. It is also in the top bar. The Windows language is used the first time.</td></tr>
+<tr><td><b>Claude model</b></td><td>Model used for the next questions.</td></tr>
+<tr><td><b>Video mode</b></td><td>OpenGL is recommended. The change applies the next time the program is opened.</td></tr></table>
+<p><b>Changing the language of an analyzed board.</b> The results of the program change immediately. The texts written by Claude are translated in a single request, without repeating the analysis. The conclusions and acceptances are kept, and a translation that changes any number is rejected. The justification written by the responsible engineer remains as entered.</p>
+<h2>9. Limitations</h2>
+<ul><li>The analysis by Claude may contain errors. The responsible engineer must read the justifications before signing the report.</li><li>The field radiated by cables and the temperature inside an enclosure are not calculated.</li><li>The program does not replace the DRC, prototype measurements or certification tests.</li></ul>
+<h2>10. Troubleshooting</h2>
+<table><tr><th>Situation</th><th>Procedure</th></tr><tr><td>Usage limit reached</td><td>Check the account shown in the message. Select another model, use <b>Switch account</b>, or wait for the renewal and select <b>Try again</b>.</td></tr><tr><td>The calculation library did not open</td><td>Allow the file nucleo.dll in the antivirus or install the program again.</td></tr><tr><td>Gerber rejected</td><td>Open the original file or export to ODB++ or IPC-2581.</td></tr><tr><td>3D image incomplete or flickering</td><td>Change the <b>Video mode</b> in <b>Settings</b> and reopen the program. OpenGL is recommended. If the computer does not support OpenGL, the program switches to Direct3D by itself.</td></tr><tr><td>3D not available</td><td>Update the video driver. The result and the report are not affected.</td></tr><tr><td>Component identified incorrectly</td><td>Fill in the Value field with the manufacturer part number in the PCB program and save.</td></tr><tr><td>The program does not open</td><td>Send the file <b>registro.txt</b>, located in %APPDATA%\AnalisadorPCB.</td></tr></table>
+<p class="s">3D models: KiCad libraries, © KiCad Community and authors, CC-BY-SA 4.0 license with the KiCad exception (some models have their own license, described in LICENCAS-KICAD.txt, inside pecas3d.zip). Altium reader: olefile, BSD. STEP reader: occt-import-js and Open CASCADE, LGPL 2.1.</p></body></html>

@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+analisador/pecas3d.zip
+nativo/target/
+analisador/nucleo.dll
+analisador/libnucleo.so
