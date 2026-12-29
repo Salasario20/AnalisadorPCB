@@ -21,7 +21,7 @@ O que está no Git é suficiente para rodar. Ficam de fora a biblioteca compilad
 
 ## Testes
 
-81 testes em `testes/test_tudo.py`, sem abrir janela e sem chamar o Claude. O GitHub roda todos em Linux e Windows a cada envio (`.github/workflows/testes.yml`).
+90 testes em `testes/test_tudo.py`, sem abrir janela e sem chamar o Claude. O GitHub roda todos em Linux e Windows a cada envio (`.github/workflows/testes.yml`).
 
 | Grupo | O que confere |
 |---|---|

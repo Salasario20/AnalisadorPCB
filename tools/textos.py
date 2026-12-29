@@ -27,7 +27,7 @@ def do_python():
 def das_tabelas():
     """Textos guardados em tabela e traduzidos na hora de mostrar."""
     from analisador import abrir, checagens as c, ipc2581, mapas, pecas, relatorio as r, sessao
-    yield from (c.PRATICA, ipc2581.MENU, abrir.DE_GERBER, "Placas", "Todos", "Análise do circuito", r.REFERENCIAS[-1])
+    yield from ("Esquemas", c.PRATICA, ipc2581.MENU, abrir.DE_GERBER, "Placas", "Todos", "Análise do circuito", r.REFERENCIAS[-1])
     yield from (c.CORRIGIR, c.ENSAIO, c.ACEITO, c.AVALIANDO, c.RECOMENDACAO, c.OK, c.NAO_SE_APLICA, c.ATENCAO, c.FORA, c.NAO_AVALIADO)
     for t in (c.GRUPOS, c._ORIGENS, pecas.NOMES, mapas.NOMES, sessao.ROTULO, dict(sessao.ETAPAS), dict(r.METODOS)):
         yield from t.values()

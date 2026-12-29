@@ -434,6 +434,13 @@ export class Palco {
     if (antes) await this.usarMapa(antes); else this.limparMapa();
     this.realcar(); this.ver = g; this.aplicarVer(); return s;
   }
+  // mostra a rede inteira quando ela está fora da tela; se já aparece, a câmera fica onde está
+  mostrarRede(rede) {
+    if (!this.grupo) return; const b = new T.Box3(), t = new T.Vector3(), c = new T.Vector3(), lados = {}; for (const m of this.cobres) if (m.userData.rede === rede) { m.geometry.computeBoundingBox(); b.union(m.geometry.boundingBox); lados[m.userData.face] = (lados[m.userData.face] || 0) + m.geometry.index?.count; }
+    if (b.isEmpty()) return; b.getSize(t); b.getCenter(c); const lado = (lados.base || 0) > 3 * (lados.topo || 0) ? 'base' : 'topo', q = new T.Vector3(), o = this.dados.centro; this.cam.updateMatrixWorld();
+    const visto = (this.cam.position.z >= -this.esp / 2 ? 'topo' : 'base') === lado && [[b.min.x, b.min.y], [b.max.x, b.min.y], [b.min.x, b.max.y], [b.max.x, b.max.y]].every(([x, y]) => { q.set(x - o[0], y - o[1], 0).project(this.cam); return Math.abs(q.x) < .97 && Math.abs(q.y) < .97; });
+    if (!visto) this.focar(c.x, c.y, lado, Math.max(7, Math.hypot(t.x, t.y) * .62));
+  }
   enquadrar(i, ja) {
     if (i.x == null) return; let r = 7, x = i.x, y = i.y; const l = i.linha || [];
     if (l.length > 1) { const xs = l.map((p) => p[0]), ys = l.map((p) => p[1]); x = (Math.min(...xs) + Math.max(...xs)) / 2; y = (Math.min(...ys) + Math.max(...ys)) / 2; r = Math.max(6, Math.hypot(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) * 0.7); }

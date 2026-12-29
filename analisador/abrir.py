@@ -25,6 +25,7 @@ from .malhas import dar_rede
 from .odb import eh_odb, ler_odb
 
 ALTIUM = (".pcbdoc", ".cspcbdoc", ".cmpcbdoc", ".swpcbdoc")
+ESQUEMA = (".kicad_sch", ".schdoc", ".prjpcb", ".sch")
 GERBER = (".gbr", ".ger", ".gtl", ".gbl", ".gto", ".gbo", ".gts", ".gbs", ".drl", ".xln", ".gko", ".gm1")
 SEM_JANELA = {"creationflags": 0x08000000} if sys.platform == "win32" else {}
 OUTROS = (".asc", ".pcb", ".cpa", ".fab")
@@ -62,7 +63,8 @@ def _do_projeto(caminho):
 
 
 def _do_zip(caminho, pasta):
-    """Um .zip do projeto: tira só a placa, numa pasta temporária."""
+    """Um .zip do projeto: tira a placa e o esquema que a acompanha, numa pasta temporária."""
+    pasta = tempfile.mkdtemp(dir=pasta)
     with zipfile.ZipFile(caminho) as z:
         nomes = [i for i in z.infolist() if not i.is_dir() and "__macosx" not in i.filename.lower() and "-backups/" not in i.filename and not os.path.basename(i.filename).startswith("_autosave")]
         for exts in ((".kicad_pcb",), ALTIUM, (".brd",), (".xml", ".cvg")):
@@ -76,6 +78,18 @@ def _do_zip(caminho, pasta):
             alvo = os.path.join(pasta, re.sub(r"[^\w .()+-]", "_", os.path.basename(q[0].filename)))
             with z.open(q[0]) as a, open(alvo, "wb") as b:
                 shutil.copyfileobj(a, b)
+            # o esquema pode ter folhas em subpastas: mantém o lugar de cada uma em relação à placa
+            raiz, soma = os.path.dirname(q[0].filename), 0
+            for i in nomes:
+                rel = os.path.normpath(os.path.relpath(i.filename, raiz or "."))
+                if i.filename.lower().endswith(ESQUEMA) and not rel.startswith("..") and not os.path.isabs(rel) and ":" not in rel:
+                    soma += i.file_size
+                    if soma > 300 * 1024 * 1024:
+                        break
+                    onde = os.path.join(pasta, rel)
+                    os.makedirs(os.path.dirname(onde), exist_ok=True)
+                    with z.open(i) as a, open(onde, "wb") as b:
+                        shutil.copyfileobj(a, b)
             return alvo
         if any(i.filename.lower().endswith(GERBER) for i in nomes):
             raise ErroDeLeitura(T(DE_GERBER))
@@ -157,7 +171,7 @@ def _abrir(caminho, pasta, avisar):
         if eh_odb(caminho) and not _tem_placa(caminho):
             return _com_rede(ler_odb(caminho))
         p = _abrir(_do_zip(caminho, pasta), pasta, avisar)
-        p.caminho = caminho
+        p.local, p.caminho = p.caminho, caminho
         return p
     if b"<eagle" in ini:
         return ler_eagle(caminho)

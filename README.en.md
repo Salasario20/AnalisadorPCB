@@ -40,10 +40,16 @@ This is a real board, a CAN to USB interface with 41 components. Capacitor C4 is
 
 1. **Open the board.** KiCad, Altium, Eagle, Fusion, ODB++ or IPC-2581.
 2. **Wait for the analysis.** The program measures and calculates. Then Claude, on your own account, studies the circuit, consults datasheets and concludes each point.
-3. **See what to fix.** Click an item, and the camera goes to that spot on the board.
+3. **See what to fix.** Click an item, and the camera goes to that spot on the board. The schematic, open next to it, shows the same item.
 4. **Issue the report.** A formal PDF, with the person responsible and the design revision.
 
 **The calculation does not depend on the AI's opinion.** Distance, current, temperature and impedance come from the geometry in the file. If a standard or datasheet limit is exceeded, the item stays as *To correct*, even if Claude disagrees.
+
+## The schematic next to the board
+
+The schematic opens beside the 3D view. Click a component or a wire on one side, and the same item lights up on the other. It works with KiCad, Altium and Eagle schematics, including multiple sheets.
+
+![Schematic on the left and 3D board on the right, with U2, C4 and the connection between them highlighted](docs/figuras/en-esquema.jpg)
 
 | Thermal map | Current loops |
 |---|---|
@@ -57,7 +63,7 @@ This is a real board, a CAN to USB interface with 41 components. Capacitor C4 is
 | **Requires** | A Claude account with Claude Code (paid plan or API) to conclude the analysis |
 | **Opens** | KiCad, Altium, Eagle, Fusion, ODB++ and IPC-2581. Allegro, PADS, P-CAD and CADSTAR with KiCad 10 installed |
 | **Languages** | Portuguese, English and German: screen, report, manual and installer |
-| **Status** | Version 0.9.4, in development ([history](CHANGELOG.md), in Portuguese). Used on one real board and tested with 193 public files |
+| **Status** | Version 0.10.0, in development ([history](CHANGELOG.md), in Portuguese). Used on one real board and tested with 193 public files |
 | **License** | [GPL-3.0 or later](LICENSE) |
 
 > Texts attributed to Claude in the screenshots are **sample answers**, written by hand ([tools/exemplo](tools/exemplo)). The measurements, the 3D view, the maps and the PDF are calculated by the program.

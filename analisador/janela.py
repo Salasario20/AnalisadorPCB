@@ -16,7 +16,7 @@ from PySide6.QtWebEngineWidgets import QWebEngineView
 from PySide6.QtWidgets import QApplication, QFileDialog, QMainWindow
 
 from .idioma import T
-from . import ia, idioma
+from . import esquema, ia, idioma
 from .cena import interno, montar
 from .ipc2581 import ErroDeLeitura
 from .abrir import FILTRO
@@ -41,6 +41,7 @@ class Ponte(QObject):
     resposta = Signal(int, bool, str)
     soltaram = Signal(str)
     mudou = Signal(str)
+    esquema_mudou = Signal()
     andamento = Signal(str)
     progresso = Signal(str)          # etapas e tempo da análise, em JSON
 
@@ -51,7 +52,7 @@ class Ponte(QObject):
         self.pasta = tempfile.TemporaryDirectory(prefix="analisador-cena-", ignore_cleanup_errors=True)
         self.fila.setMaxThreadCount(5)
         # olha se a placa foi salva de novo no KiCad
-        self._visto = self._novo = None
+        self._visto = self._novo = self._visto_e = self._novo_e = None
         self.relogio = QTimer(self)
         self.relogio.timeout.connect(self._olhar)
         self.relogio.start(1500)
@@ -63,7 +64,26 @@ class Ponte(QObject):
         except (OSError, AttributeError):
             return None
 
+    def _olhar_esquema(self):
+        m = []
+        for a in self.s._arqs_esquema:
+            try:
+                e = os.stat(a)
+                m.append((a, e.st_mtime_ns, e.st_size))
+            except OSError:
+                return              # no meio da gravação
+        if not m or not self._visto_e or [x[0] for x in m] != [x[0] for x in self._visto_e]:
+            self._visto_e, self._novo_e = m, None
+        elif m == self._visto_e:
+            self._novo_e = None
+        elif m == self._novo_e:
+            self._visto_e, self._novo_e = m, None
+            self.esquema_mudou.emit()
+        else:
+            self._novo_e = m
+
     def _olhar(self):
+        self._olhar_esquema()
         m = self._marca()
         if not m or m == self._visto:
             self._novo = None
@@ -158,6 +178,31 @@ class Ponte(QObject):
                 json.dump(montar(self.s.placa, self.s.geo), f, separators=(",", ":"))
             return dict(resumo=self.s.resumo(), cena=QUrl.fromLocalFile(arq).toString())
         return _Demorado(ler)
+
+    def _m_esquema(self, escolher=False):
+        """Desenho do esquema, por arquivo como a cena. Sem esquema ao lado da placa, `url` vem vazia."""
+        caminho = ""
+        if escolher:
+            caminho, _ = QFileDialog.getOpenFileName(self.janela, T("Abrir esquema"), os.path.dirname(self.s.placa.caminho), esquema.FILTRO.replace("Esquemas (", T("Esquemas") + " (").replace("Todos (", T("Todos") + " ("))
+            if not caminho:
+                return dict(cancelado=True)
+
+        def ler():
+            d = self.s.esquema(caminho)
+            if not d:
+                return dict(url="")
+            arq = os.path.join(self.pasta.name, "esquema.json")
+            with open(arq, "w", encoding="utf-8") as f:
+                json.dump(d, f, ensure_ascii=False, separators=(",", ":"))
+            return dict(url=QUrl.fromLocalFile(arq).toString())
+        return _Demorado(ler)
+
+    def _m_ver_esquema(self, aberto=None, divisoria=None):
+        m = {} if aberto is None else dict(esquema=bool(aberto))
+        if divisoria is not None:
+            m["divisoria"] = min(max(float(divisoria), 0.2), 0.75)
+        self.s.opcoes(**m)
+        return {}
 
     def _m_interno(self, redes):
         return _Demorado(lambda: interno(self.s.placa, self.s.geo, redes))

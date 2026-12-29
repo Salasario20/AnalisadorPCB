@@ -1,6 +1,7 @@
 """Tira os prints da documentação: abre o programa de verdade, com a placa de exemplo, e fotografa cada tela.
 
     python tools/prints.py                     # docs/img/*.jpg e docs/img/pdf-*.jpg
+    python tools/prints.py --esquema           # só os do esquema ao lado da placa
     python tools/prints.py --galeria PASTA     # docs/img/galeria/*.jpg, de placas baixadas à parte
 
 As respostas do Claude vêm de tools/exemplo/respostas.json. O resto (3D, medidas, mapas e PDF) é o programa calculando.
@@ -63,12 +64,12 @@ def foto(nome, corte=None):
     print(nome, flush=True)
 
 
-def janela(demora=0.0, largura=1440, altura=880):
+def janela(demora=0.0, largura=1440, altura=880, esquema=False):
     global j
     claude_de_exemplo.ligar(demora, lambda: estado["conta"])
     from analisador.sessao import Sessao
     pasta = tempfile.mkdtemp()
-    Sessao(pasta).opcoes(idioma="pt", responsavel="Nome do responsável", empresa="Nome da empresa")
+    Sessao(pasta).opcoes(idioma="pt", responsavel="Nome do responsável", empresa="Nome da empresa", esquema=esquema)
     j = Janela(pasta=pasta)
     j.resize(largura, altura)
     j.show()
@@ -177,6 +178,39 @@ def principal():
     j.close()
 
 
+def esquema():
+    estado["conta"] = "pronto"
+    janela(0.0, esquema=True)
+    ate("window.analisador&&!document.querySelector('#inicio').hidden")
+    js(f"analisador.abrir('{PLACA}')")
+    esp(2)
+    ate(PRONTO)
+    esp(8)
+    foto("40-esquema")
+    item("Corrigir")
+    foto("41-esquema-item")
+    js("analisador.abrirPeca('U3')")
+    esp(2.5)
+    foto("42-esquema-componente")
+    js("analisador.esq.ajustar();analisador.abrirRede('/CAN_TX')")
+    esp(2.5)
+    foto("43-esquema-rede")
+    js("analisador.abrirMapa('calor')")
+    ate("!!document.querySelector('#mapa .item')")
+    esp(3)
+    js("document.querySelector('#mapa .item').click()")
+    esp(3)
+    foto("44-esquema-mapa")
+    js("analisador.abrirMapa('')")
+    for i in ("pt", "en", "de"):
+        js(f"analisador.mudarIdioma('{i}')")
+        esp(1)
+        ate(PRONTO)
+        item("Corrigir")
+        foto(f"../figuras/{i}-esquema")
+    j.close()
+
+
 def documento():
     """O PDF com as figuras tiradas pela tela, página por página."""
     destino = os.path.join(tempfile.mkdtemp(), "relatorio.pdf").replace("\\", "/")
@@ -224,4 +258,10 @@ def galeria(pasta):
 
 
 if __name__ == "__main__":
-    galeria(sys.argv[2]) if sys.argv[1:2] == ["--galeria"] else principal()
+    if sys.argv[1:2] == ["--galeria"]:
+        galeria(sys.argv[2])
+    elif sys.argv[1:2] == ["--esquema"]:
+        esquema()
+    else:
+        principal()
+        esquema()

@@ -14,6 +14,7 @@
   <span class="selo" title="O programa abre o arquivo só para leitura">Somente leitura</span>
   <label class="topo-sel" title="Modelo do Claude"><span>Modelo</span><select id="s-modelo" aria-label="Modelo do Claude"></select></label>
   <label class="topo-sel" title="Idioma"><select id="s-idioma" aria-label="Idioma"></select></label>
+  <button id="b-sch" class="botao" aria-pressed="false" hidden title="Mostrar o esquema ao lado da placa">Esquema</button>
   <button id="b-config" class="botao">Configurações</button>
   <button id="b-abrir" class="botao">Abrir placa</button>
   <button id="b-pdf" class="botao principal" hidden>Emitir relatório</button>
@@ -75,6 +76,13 @@
     <small id="estado-3d" class="suave" role="status"></small>
     <button id="b-glb" class="botao largo" hidden title="No KiCad: Arquivo > Exportar > STEP/GLB">Carregar modelo 3D (.glb)</button>
   </aside>
+  <div id="meio">
+  <section id="esquema" hidden aria-label="Esquema elétrico">
+    <div id="esq-topo"><b id="esq-nome"></b><select id="esq-folha" aria-label="Folha do esquema" hidden></select><span class="mola"></span><button id="esq-caber" class="botao" title="Mostrar a folha inteira">Ajustar</button><button id="esq-abrir" class="botao" title="Escolher outro arquivo de esquema">Trocar</button><button id="esq-fechar" class="botao" title="Fechar o esquema" aria-label="Fechar o esquema">×</button></div>
+    <div id="esq-area"><canvas id="esq-tela" tabindex="0" aria-label="Esquema elétrico. Arraste para mover, use a roda para aproximar e clique em um componente ou em uma ligação."></canvas><div id="esq-aviso" hidden></div></div>
+    <details id="esq-dif" hidden><summary></summary><div></div></details>
+  </section>
+  <div id="divisoria" role="separator" tabindex="0" aria-label="Divisória entre o esquema e a placa" title="Arraste para mudar o tamanho. Clique duas vezes para dividir ao meio." hidden></div>
   <section id="palco">
     <canvas id="tela" tabindex="0" aria-label="Placa em 3D. Arraste para girar, use a roda para aproximar e clique numa peça ou trilha."></canvas>
     <div id="mapas" role="tablist" aria-label="O que mostrar na placa"><button data-m="" class="ativa">Verificações</button><button data-m="calor">Mapa térmico</button><button data-m="loop">Laços de corrente</button><button data-m="impedancia">Impedância</button><button data-m="queda">Queda de tensão</button></div>
@@ -83,6 +91,7 @@
     <div id="dica">Arrastar: girar · Botão direito: mover · Roda: aproximar · Clique: selecionar</div>
     <div id="sem3d" hidden>A visualização 3D não está disponível neste computador. Os resultados e o relatório não são afetados. Atualize o driver de vídeo.</div>
   </section>
+  </div>
   <aside id="analise" hidden aria-live="polite">
     <h2>Análise em andamento</h2>
     <div id="an-tempo"></div>

@@ -28,10 +28,16 @@ Eine reale Leiterplatte, eine CAN-USB-Schnittstelle mit 41 Bauteilen. Der Konden
 
 1. **Leiterplatte öffnen.** KiCad, Altium, Eagle, Fusion, ODB++ oder IPC-2581.
 2. **Analyse abwarten.** Das Programm misst und berechnet. Danach untersucht Claude mit Ihrem eigenen Konto die Schaltung, liest Datenblätter und schließt jeden Punkt ab.
-3. **Korrekturen ansehen.** Ein Klick auf einen Punkt führt die Kamera an die Stelle.
+3. **Korrekturen ansehen.** Ein Klick auf einen Punkt führt die Kamera an die Stelle. Der Schaltplan daneben zeigt dasselbe Element.
 4. **Bericht ausstellen.** Ein formales PDF mit Befund, Karten, Begründungen und Prüfplan.
 
 **Die Berechnung hängt nicht von der Meinung der KI ab.** Abstand, Strom, Temperatur und Impedanz stammen aus der Geometrie der Datei. Wird ein Grenzwert aus Norm oder Datenblatt überschritten, bleibt der Punkt zu korrigieren, auch wenn Claude anderer Meinung ist.
+
+## Schaltplan neben der Leiterplatte
+
+Der Schaltplan öffnet sich neben der 3D-Ansicht. Ein Klick auf ein Bauteil oder eine Leitung hebt dasselbe Element auf der anderen Seite hervor. Das funktioniert mit Schaltplänen aus KiCad, Altium und Eagle, auch mit mehreren Blättern.
+
+![Schaltplan links, 3D-Leiterplatte rechts, mit U2, C4 und ihrer Verbindung hervorgehoben](docs/figuras/de-esquema.jpg)
 
 ## Voraussetzungen
 
@@ -41,7 +47,7 @@ Eine reale Leiterplatte, eine CAN-USB-Schnittstelle mit 41 Bauteilen. Der Konden
 | **Voraussetzung** | Ein Claude-Konto mit Claude Code (kostenpflichtiger Tarif oder API) |
 | **Öffnet** | KiCad, Altium, Eagle, Fusion, ODB++ und IPC-2581. Allegro, PADS, P-CAD und CADSTAR mit installiertem KiCad 10 |
 | **Sprachen** | Portugiesisch, Englisch und Deutsch: Oberfläche, Bericht, Handbuch und Installationsprogramm |
-| **Stand** | Version 0.9.4, in Entwicklung ([Verlauf](CHANGELOG.md), auf Portugiesisch). An einer realen Leiterplatte eingesetzt und mit 193 öffentlichen Dateien getestet |
+| **Stand** | Version 0.10.0, in Entwicklung ([Verlauf](CHANGELOG.md), auf Portugiesisch). An einer realen Leiterplatte eingesetzt und mit 193 öffentlichen Dateien getestet |
 | **Lizenz** | [GPL-3.0 oder neuer](LICENSE) |
 
 > Die Claude zugeschriebenen Texte in den Bildern sind **von Hand geschriebene Beispielantworten** ([tools/exemplo](tools/exemplo)). Messwerte, 3D-Ansicht, Karten und PDF berechnet das Programm.

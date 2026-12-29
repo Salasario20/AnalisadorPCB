@@ -11,6 +11,7 @@
 5. [Relatório em PDF](guia/5-relatorio.md)
 6. [Configurações, idiomas e escala](guia/6-configuracoes.md)
 7. [Problemas e soluções](guia/7-problemas.md)
+8. [Esquema ao lado da placa](guia/8-esquema.md)
 
 Manual em PDF: [português](Analisador%20de%20PCB%20-%20Manual.pdf) · [inglês](PCB%20Analyzer%20-%20Manual%20%28English%29.pdf) · [alemão](PCB%20Analyzer%20-%20Handbuch%20%28Deutsch%29.pdf)
 

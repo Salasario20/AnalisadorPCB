@@ -68,6 +68,7 @@ class Peca:
     montada: bool = True     # False quando está marcada como DNP (não montar)
     modelos: list = field(default_factory=list)   # peças 3D: (arquivo, deslocamento, escala, giro), como no KiCad
     nomes_pinos: dict = field(default_factory=dict)     # pino -> nome no símbolo (VDD, PA3...), quando o arquivo traz
+    origem: str = ""            # no Altium: caminho das folhas e código do componente no esquema
 
 
 @dataclass
@@ -87,6 +88,7 @@ class Placa:
     recortes: list = field(default_factory=list)        # buracos no meio da placa
     tinta: list = field(default_factory=list)           # áreas cheias da serigrafia: (lado, [pontos])
 
+    local: str = ""             # onde o arquivo da placa está, quando ela veio de dentro de um .zip
     negativas: set = field(default_factory=set)         # camadas de cobre calculadas a partir do desenho do vazio
 
     @property

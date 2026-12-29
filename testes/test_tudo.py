@@ -670,7 +670,7 @@ def test_abre_projeto_zip_e_explica_o_que_nao_da(tmp_path):
     fora = tmp_path / "t"
     fora.mkdir()
     p = abrir_placa(str(tmp_path / "projeto.zip"), str(fora))
-    assert "U1" in p.pecas and os.listdir(fora) == ["fora.brd"], "o caminho de dentro do zip não pode escapar da pasta"
+    assert "U1" in p.pecas and [q.name for q in fora.rglob("*") if q.is_file()] == ["fora.brd"], "o caminho de dentro do zip não pode escapar da pasta"
     for nome, bruto, diz in (("a.gtl", b"G04 x*%FSLAX46Y46*%", "Gerber"), ("b.brd", b"\x10\x00abc", "Eagle antigo"), ("c.PcbDoc", b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1xx", "PcbDoc|ler"),
                              ("d.kicad_pcb", b"(kicad_pcb (version 2024", "ler|incompleto|corromp"), ("e.tgz", b"\x1f\x8bnada", "ODB"), ("sub/f.kicad_pro", b"{}", "não achei")):
         f = tmp_path / nome
@@ -1126,3 +1126,138 @@ def test_sinal_com_tensao_no_nome_e_conector_x():
     from analisador.pecas import _NO_INTERNO
     assert _NO_INTERNO.search("/USB/VBUS_DET") and not _NO_INTERNO.search("/PowerInput/VIN_FUSED")
     assert all(map(_alimenta, ("+3.3V", "/ESP32/3V3", "/3V3", "VDD_SPI", "/BM1370/1V2", "VBUS", "Board_6-+3V3", "/Power/VDD")))
+
+
+# ---------- esquema ao lado da placa ----------
+KICAD = os.path.join(AQUI, "Sniffer-CAN.kicad_pcb")
+ESQ = os.path.join(AQUI, "Sniffer-CAN.kicad_sch")
+
+
+def _sch(corpo, uid="raiz", libs=""):
+    return f'(kicad_sch (version 20230121) (generator eeschema) (uuid "{uid}") (paper "A4") (lib_symbols {_LIB} {libs}) {corpo})'
+
+
+_PINO = lambda n, x, a, t="passive", nome="~": f'(pin {t} line (at {x} 0 {a}) (length 2.54) (name "{nome}" (effects (font (size 1.27 1.27)))) (number "{n}" (effects (font (size 1.27 1.27)))))'
+_LIB = f"""(symbol "R" (symbol "R_1_1" (rectangle (start -2.54 1) (end 2.54 -1) (stroke (width 0) (type default)) (fill (type none))) {_PINO(1, -5.08, 0)} {_PINO(2, 5.08, 180)}))
+ (symbol "GND" (power) (symbol "GND_1_1" {_PINO(1, 0, 0, "power_in", "GND")})) (symbol "FLAG" (power) (symbol "FLAG_1_1" {_PINO(1, 0, 0, "power_out")}))"""
+
+
+def _inst(lib, ref, x, y, ang=0, extra="", caminho="/raiz", valor=""):
+    return f'(symbol (lib_id "{lib}") (at {x} {y} {ang}) {extra} (unit 1) (on_board yes) (uuid "{ref}") (property "Reference" "{ref}" (at {x} {y} 0) (effects (font (size 1.27 1.27)))) (property "Value" "{valor or lib}" (at {x} {y} 0) (effects (font (size 1.27 1.27)))) (instances (project "p" (path "{caminho}" (reference "{ref}") (unit 1)))))'
+
+
+_fio = lambda *p: f"(wire (pts (xy {p[0]} {p[1]}) (xy {p[2]} {p[3]})) (stroke (width 0) (type default)))"
+
+
+def _grupos(arq):
+    from analisador.esquema import ler_esquema
+    e = ler_esquema(str(arq))
+    g = {}
+    for f in e.folhas:
+        for p in f.pecas:
+            for x, y, num, no, *_ in p["pinos"]:
+                if p["ref"]:
+                    g.setdefault(e.u.raiz(no), set()).update(f"{p['ref']}.{n}" for n in num)
+    return sorted(sorted(v) for v in g.values())
+
+
+def test_esquema_cruza_com_a_placa():
+    from analisador.esquema import achar, ler_esquema
+    p = ler_kicad(KICAD)
+    assert achar(KICAD) == ESQ
+    m = ler_esquema(ESQ).montar(p)
+    assert m["diferencas"] == dict(so_esquema=[], so_placa=[], pinos=[]) and m["comuns"] == 41 and not m["estranho"]
+    f = m["folhas"][0]
+    assert all(r["n"] for r in f["redes"] if any(q[0] == "l" for q in r["p"]))          # nenhum fio ficou sem a rede da placa
+    u2 = next(q for q in f["pecas"] if q["r"] == "U2")
+    assert {n[2]: n[3] for n in u2["n"]} == {k: v for k, v in p.pecas["U2"].pinos.items()}
+
+
+def test_esquema_so_leitura(tmp_path):
+    import shutil
+    for a in (KICAD, ESQ):
+        shutil.copy(a, tmp_path)
+    antes = {q.name: hashlib.sha256(q.read_bytes()).hexdigest() for q in tmp_path.iterdir()}
+    s = Sessao(str(tmp_path / "dados"))
+    s.abrir(str(tmp_path / "Sniffer-CAN.kicad_pcb"))
+    assert s.esquema()["comuns"] == 41
+    assert antes == {q.name: hashlib.sha256(q.read_bytes()).hexdigest() for q in tmp_path.iterdir() if q.is_file()}
+
+
+def test_esquema_ligacoes(tmp_path):
+    """Fio que cruza sem ponto não liga; com ponto liga; PWR_FLAG não dá nome; energia de mesmo nome liga de longe."""
+    f = tmp_path / "a.kicad_sch"
+    base = _inst("R", "R1", 100, 100) + _inst("R", "R2", 100, 120) + _fio(105.08, 100, 120, 100) + _fio(110, 90, 110, 130) + _fio(105.08, 120, 110, 120)
+    f.write_text(_sch(base + "(junction (at 110 120) (diameter 0))"), encoding="utf-8")
+    assert ["R1.2"] in _grupos(f) and ["R2.2"] in _grupos(f)
+    f.write_text(_sch(base + "(junction (at 110 120) (diameter 0)) (junction (at 110 100) (diameter 0))"), encoding="utf-8")
+    assert ["R1.2", "R2.2"] in _grupos(f)
+    f.write_text(_sch(_inst("R", "R1", 100, 100) + _inst("R", "R2", 100, 120) + _inst("GND", "#PWR1", 94.92, 100) + _inst("GND", "#PWR2", 94.92, 120) + _inst("FLAG", "#FLG1", 105.08, 100) + _inst("FLAG", "#FLG2", 105.08, 120)), encoding="utf-8")
+    assert _grupos(f) == [["R1.1", "R2.1"], ["R1.2"], ["R2.2"]]
+
+
+def test_esquema_giro_e_espelho(tmp_path):
+    from analisador.esquema import ler_esquema
+    f = tmp_path / "a.kicad_sch"
+    for ang, esp, onde in ((0, "", (94.92, 100)), (90, "", (100, 105.08)), (180, "", (105.08, 100)), (270, "", (100, 94.92)), (0, "(mirror y)", (105.08, 100)), (90, "(mirror x)", (100, 94.92)), (90, "(mirror y)", (100, 105.08))):
+        f.write_text(_sch(_inst("R", "R1", 100, 100, ang, esp)), encoding="utf-8")
+        assert ler_esquema(str(f)).folhas[0].pecas[0]["pinos"][0][:2] == pytest.approx(onde), (ang, esp)
+
+
+def test_esquema_folha_repetida(tmp_path):
+    """A mesma folha usada duas vezes: cada uso tem os componentes dele, e a etiqueta hierárquica não mistura os dois."""
+    et = '(hierarchical_label "SAI" (shape output) (at 105.08 100 0) (effects (font (size 1.27 1.27)) (justify left)))'
+    um = _inst("R", "R1", 100, 100).replace('(path "/raiz" (reference "R1") (unit 1))', '(path "/raiz/a" (reference "R1") (unit 1)) (path "/raiz/b" (reference "R2") (unit 1))')
+    (tmp_path / "canal.kicad_sch").write_text(_sch(um + et, "filha"), encoding="utf-8")
+    folha = lambda u, y: f'(sheet (at 50 {y}) (size 20 10) (uuid "{u}") (property "Sheetname" "{u}" (at 50 {y} 0)) (property "Sheetfile" "canal.kicad_sch" (at 50 {y} 0)) (pin "SAI" output (at 70 {y + 5} 0) (effects (font (size 1.27 1.27)))))'
+    f = tmp_path / "raiz.kicad_sch"
+    f.write_text(_sch(folha("a", 50) + folha("b", 80) + _inst("R", "R3", 75.08, 55) + _inst("R", "R4", 75.08, 85)), encoding="utf-8")
+    assert _grupos(f) == [["R1.1"], ["R1.2", "R3.1"], ["R2.1"], ["R2.2", "R4.1"], ["R3.2"], ["R4.2"]]
+
+
+def test_esquema_que_chama_a_si_mesmo(tmp_path):
+    from analisador.esquema import ler_esquema
+    f = tmp_path / "a.kicad_sch"
+    f.write_text(_sch('(sheet (at 50 50) (size 20 10) (uuid "x") (property "Sheetname" "x" (at 0 0 0)) (property "Sheetfile" "a.kicad_sch" (at 0 0 0)))'), encoding="utf-8")
+    assert len(ler_esquema(str(f)).folhas) == 1
+
+
+def test_esquema_com_defeito_ou_de_outro_projeto(tmp_path, s):
+    from analisador.esquema import ler_esquema
+    for nome, t in (("a.kicad_sch", "(kicad_sch (version 1)"), ("b.sch", "EESchema Schematic File Version 4"), ("c.sch", "nada"), ("d.kicad_sch", "(kicad_pcb)"), ("e.SchDoc", "|RECORD=31"), ("f.sch", '<eagle><drawing></drawing></eagle>')):
+        (tmp_path / nome).write_text(t, encoding="utf-8")
+        with pytest.raises(ErroDeLeitura):
+            ler_esquema(str(tmp_path / nome))
+    f = tmp_path / "outro.kicad_sch"
+    f.write_text(_sch(_inst("R", "R1", 100, 100) + _inst("R", "R900", 100, 120) + _inst("R", "R901", 100, 140)), encoding="utf-8")
+    with pytest.raises(ErroDeLeitura, match="não corresponde"):
+        s.esquema(str(f))
+    assert s.esquema(ESQ)["comuns"] == 41 and Sessao(s.pasta).abrir(PLACA) is None        # a placa em IPC-2581 aceita o esquema do KiCad
+    t = Sessao(s.pasta)
+    t.abrir(PLACA)
+    assert t.esquema()["comuns"] == 41                                                    # e lembra qual é
+
+
+def test_esquema_dentro_do_zip(tmp_path):
+    import zipfile
+    z = tmp_path / "p.zip"
+    with zipfile.ZipFile(z, "w") as a:
+        a.write(KICAD, "proj/Sniffer-CAN.kicad_pcb")
+        a.write(ESQ, "proj/Sniffer-CAN.kicad_sch")
+        a.writestr("../fora.kicad_sch", "x")
+    s = Sessao(str(tmp_path / "d"))
+    s.abrir(str(z))
+    assert s.esquema()["comuns"] == 41 and not (tmp_path / "fora.kicad_sch").exists() and s.placa.caminho == str(z)
+
+
+def test_esquema_do_eagle(tmp_path):
+    from analisador.esquema import ler_esquema
+    f = tmp_path / "a.sch"
+    f.write_text("""<?xml version="1.0"?><eagle version="9.6.2"><drawing><schematic><libraries><library name="l"><symbols><symbol name="R"><wire x1="-2" y1="0" x2="2" y2="0" width="0.2" layer="94"/><text x="0" y="2" size="1.7" layer="95">&gt;NAME</text>
+<pin name="A" x="-5" y="0" length="short"/><pin name="B" x="5" y="0" length="short" rot="R180"/></symbol></symbols><devicesets><deviceset name="R"><gates><gate name="G$1" symbol="R" x="0" y="0"/></gates><devices><device name="" package="0603"><connects><connect gate="G$1" pin="A" pad="1"/><connect gate="G$1" pin="B" pad="2 3"/></connects></device></devices></deviceset></devicesets></library></libraries>
+<parts><part name="R1" library="l" deviceset="R" device="" value="10k"/></parts><sheets><sheet><plain/><instances><instance part="R1" gate="G$1" x="10" y="10" rot="R90"/></instances><busses/><nets><net name="!RST" class="0"><segment><pinref part="R1" gate="G$1" pin="B"/><wire x1="10" y1="15" x2="10" y2="20" width="0.15" layer="91"/><label x="10" y="20" size="1.7" layer="95"/></segment></net></nets></sheet></sheets></schematic></drawing></eagle>""", encoding="utf-8")
+    e = ler_esquema(str(f))
+    p = e.folhas[0].pecas[0]
+    assert p["ref"] == "R1" and p["valor"] == "10k" and p["pinos"][1][2] == ["2", "3"]
+    assert p["pinos"][1][:2] == pytest.approx((10, -15)) and p["pinos"][1][3] == ("rede", "!RST") and p["pinos"][0][3] is None
+    assert any(q[-2] == "~{RST}" for _, g in e.folhas[0].fios for q in g if q[0] == "t")

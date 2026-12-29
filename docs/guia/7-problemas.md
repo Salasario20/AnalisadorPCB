@@ -1,6 +1,6 @@
 # 7. Problemas e soluções
 
-[Índice](../README.md) · Anterior: [Configurações](6-configuracoes.md)
+[Índice](../README.md) · Anterior: [Configurações](6-configuracoes.md) · Próximo: [Esquema ao lado da placa](8-esquema.md)
 
 ## Claude
 

@@ -31,6 +31,7 @@ O programa mediu o caminho, destacou a trilha e explicou o efeito e a correção
 | Quanto cada alimentação consome | Abrir os datasheets e somar CI por CI | Soma o consumo máximo dos componentes e segue os reguladores até a entrada |
 | Se o capacitor está perto do pino | Medir cada trilha no editor | Mede pelo cobre, em todos os CIs |
 | Se o retorno pelo GND está inteiro | Alternar camadas e procurar cortes no olho | Mostra o trecho exato em que falta GND |
+| Onde fica na placa o que está no esquema | Alternar entre duas janelas e procurar pelo nome | Um clique mostra nos dois ao mesmo tempo |
 | Se algum componente vai esquentar | Calcular um por um ou usar um simulador | Mapa térmico da placa inteira |
 | Se a trilha aguenta a corrente | Achar o ponto mais estreito e usar uma calculadora | Encontra o ponto mais estreito e compara com a corrente da rede |
 | Impedância e queda de tensão | Outra calculadora, trilha por trilha | Mapas prontos, com o valor de cada trecho |
@@ -40,10 +41,18 @@ O programa mediu o caminho, destacou a trilha e explicou o efeito e a correção
 
 1. **Abra a placa.** KiCad, Altium, Eagle, Fusion, ODB++ ou IPC-2581. Não é preciso preencher formulário antes.
 2. **Aguarde a análise.** O programa mede e calcula. Depois o Claude, com a sua própria conta, estuda o circuito, consulta datasheets e conclui cada ponto. O tempo previsto aparece na tela.
-3. **Veja o que corrigir.** Clique em um item, e a câmera vai até o lugar na placa.
+3. **Veja o que corrigir.** Clique em um item, e a câmera vai até o lugar na placa. O esquema, aberto ao lado, mostra o mesmo ponto.
 4. **Emita o relatório.** Um PDF formal, com o responsável técnico e a revisão do projeto.
 
 **O cálculo não depende da opinião da IA.** Distância, corrente, temperatura e impedância saem da geometria do arquivo. Se um limite de norma ou de datasheet for ultrapassado, o item fica como *Corrigir*, mesmo que o Claude discorde.
+
+## O esquema junto com a placa
+
+O esquema abre ao lado do 3D. Clique em um componente ou em um fio de um lado, e o mesmo item acende no outro. Você não precisa mais alternar entre duas janelas procurando onde fica o U3 ou para onde vai aquela trilha.
+
+![Esquema à esquerda e placa em 3D à direita, com o U2, o C4 e a ligação entre eles destacados nos dois](docs/img/41-esquema-item.jpg)
+
+Funciona com esquemas do KiCad, do Altium e do Eagle, com várias folhas. [Como usar](docs/guia/8-esquema.md).
 
 ## Os quatro mapas
 
@@ -73,7 +82,7 @@ Um documento de verdade, para anexar ao projeto ou apresentar em reunião. Veja 
 | **Precisa de** | Uma conta do Claude com o Claude Code (plano pago ou API) para concluir a análise |
 | **Abre** | KiCad, Altium, Eagle, Fusion, ODB++ e IPC-2581. Allegro, PADS, P-CAD e CADSTAR com o KiCad 10 instalado |
 | **Idiomas** | Português, inglês e alemão, na tela, no relatório, no manual e no instalador |
-| **Situação** | Versão 0.9.4, em desenvolvimento ([histórico](CHANGELOG.md)). Usado em uma placa real e testado com [193 arquivos públicos](docs/placas-publicas.md) |
+| **Situação** | Versão 0.10.0, em desenvolvimento ([histórico](CHANGELOG.md)). Usado em uma placa real e testado com [193 arquivos públicos](docs/placas-publicas.md) |
 | **Licença** | [GPL-3.0 ou mais nova](LICENSE) |
 
 ## Instalar
@@ -99,7 +108,7 @@ A biblioteca de modelos 3D (70 MB) não fica no repositório. Sem ela o programa
 
 | Para quem | Documentos |
 |---|---|
-| Quem vai **usar** | [Instalação](docs/guia/1-instalacao.md) · [Abrir a placa e analisar](docs/guia/2-analise.md) · [Entender o resultado](docs/guia/3-resultado.md) · [Os quatro mapas](docs/guia/4-mapas.md) · [Relatório em PDF](docs/guia/5-relatorio.md) · [Configurações e idiomas](docs/guia/6-configuracoes.md) · [Problemas e soluções](docs/guia/7-problemas.md) |
+| Quem vai **usar** | [Instalação](docs/guia/1-instalacao.md) · [Abrir a placa e analisar](docs/guia/2-analise.md) · [Entender o resultado](docs/guia/3-resultado.md) · [Os quatro mapas](docs/guia/4-mapas.md) · [Relatório em PDF](docs/guia/5-relatorio.md) · [Configurações e idiomas](docs/guia/6-configuracoes.md) · [Problemas e soluções](docs/guia/7-problemas.md) · [Esquema ao lado da placa](docs/guia/8-esquema.md) |
 | Quem quer **conferir as contas** | [Verificações e critérios](docs/verificacoes.md) · [Métodos dos mapas](docs/metodos.md) · [Consumo](docs/consumo.md) · [Limitações](docs/limitacoes.md) |
 | Quem quer saber **o que a IA faz** | [O Claude no programa: travas, dados enviados e decisões](docs/claude.md) |
 | Quem vai **mexer no código** | [Arquitetura](docs/arquitetura.md) · [Desenvolvimento](docs/desenvolvimento.md) · [Leitores de arquivo](docs/formatos.md) · [Cálculo em Rust](docs/nucleo-rust.md) · [3D e vídeo](docs/3d-e-video.md) · [Traduções](docs/traducoes.md) |
@@ -124,7 +133,7 @@ docs/                   documentação, manuais em PDF e prints
 
 ```bash
 pip install -r requirements-dev.txt
-python -m pytest testes           # 81 testes
+python -m pytest testes           # 90 testes
 python main.py --autoteste        # confere a instalação e sai
 ```
 

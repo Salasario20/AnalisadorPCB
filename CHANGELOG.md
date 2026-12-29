@@ -2,6 +2,13 @@
 
 O que mudou em cada versão, da mais nova para a mais antiga. Este arquivo é o registro oficial do histórico do projeto.
 
+## 0.10.0 — 28/12/2026
+
+- **Esquema ao lado da placa.** O esquema abre junto com o 3D, e o que é clicado em um aparece no outro: componente, ligação, item da lista ou cartão de mapa. Lê KiCad 6 em diante, Altium e Eagle 6 em diante, com várias folhas e folhas repetidas. Também só leitura. Veja [Esquema ao lado da placa](docs/guia/8-esquema.md).
+- Aviso quando o esquema e a placa estão diferentes: componente que só existe em um deles ou pino em rede trocada.
+- O esquema é recarregado quando é salvo no programa de projeto, e é encontrado também dentro de um `.zip` do projeto.
+- Ao selecionar uma rede pelo esquema ou pela lista, a câmera do 3D vai até ela quando está fora da tela.
+
 ## 0.9.4 — 28/12/2026
 
 - Licença GPL-3.0 ou mais nova, com o texto e os avisos de terceiros dentro do instalador.
