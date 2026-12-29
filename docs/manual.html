@@ -5,7 +5,7 @@ b,th{font-weight:800}p,li{margin:4pt 0}ol,ul{padding-left:18pt;margin:4pt 0}img{
 table{border-collapse:collapse;width:100%;margin:8pt 0;font-size:10.5pt}th,td{text-align:left;vertical-align:top;padding:6pt 8pt 6pt 0;border-bottom:1px solid #d5dbde}th{border-bottom:2px solid #15191c}tr{break-inside:avoid}
 .c{background:#e5f5ec;border-radius:9px;padding:9pt 13pt;margin:11pt 0;break-inside:avoid}.q{break-before:page}
 </style></head><body>
-<h1>Analisador de PCB</h1><p class="s">Manual de uso · Versão 0.9.4</p>
+<h1>Analisador de PCB</h1><p class="s">Manual de uso · Versão 0.10.0</p>
 <p>O Analisador de PCB verifica o projeto de uma placa de circuito impresso a partir do arquivo original. O programa mede o cobre, calcula consumo, temperatura, laços de corrente, impedância e queda de tensão, revisa a netlist com o Claude e emite um relatório técnico em PDF.</p>
 <div class="c"><b>O arquivo da placa nunca é alterado.</b> Ele é aberto somente para leitura. As correções são recomendações em texto, a serem aplicadas pelo projetista.</div>
 <h2>1. Conexão com o Claude</h2>
@@ -52,6 +52,9 @@ table{border-collapse:collapse;width:100%;margin:8pt 0;font-size:10.5pt}th,td{te
 <p>Em um item a corrigir ou ensaiar, <b>Aceitar com justificativa</b> registra a decisão do projetista. O relatório identifica esse aceite como registrado pelo responsável.</p>
 <h3>Ciclo de correção</h3>
 <p>Mantenha o programa aberto durante a correção. Ao salvar a placa, o desenho é medido novamente e somente os pontos alterados são reavaliados. Se o circuito mudar, selecione <b>Analisar novamente</b>.</p>
+<h3>Esquema ao lado da placa</h3>
+<figure><img src="figuras/pt-esquema.jpg"><figcaption>O mesmo ponto no esquema e na placa.</figcaption></figure>
+<p>Quando o arquivo do esquema está na mesma pasta da placa, ele abre à esquerda da visualização 3D. Um clique em um componente ou em uma ligação destaca o mesmo item nos dois lados. O mesmo ocorre ao selecionar um item da lista ou de um mapa. O botão <b>Esquema</b>, na barra superior, mostra e oculta o painel, e <b>Trocar</b> escolhe outro arquivo. São aceitos esquemas do KiCad 6 em diante, do Altium e do Eagle 6 em diante. O arquivo é aberto somente para leitura.</p>
 <h2 class="q">5. Mapas</h2>
 <figure><img src="figuras/pt-calor.jpg"><figcaption>Mapa térmico com consumo máximo simultâneo.</figcaption></figure>
 <table><tr><th>Mapa</th><th>Grandeza</th><th>Método</th></tr>

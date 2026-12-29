@@ -590,7 +590,8 @@ class _Altium:
             if ref not in self.ligados and not mod.get(i):
                 continue                                # logotipo, marca: não é peça
             saida[ref] = Peca(ref, valor, c.get("PATTERN", ""), desc, x, y, rot, "base" if base else "topo", corpo, self.ligados.get(ref, {}),
-                              str(q.get("dnp", q.get("fitted", ""))).lower() not in ("dnp", "true", "yes", "not fitted", "1"), [(a, *self.colocar(w, x, y, rot, base)) for a, w in mod.get(i, [])])
+                              str(q.get("dnp", q.get("fitted", ""))).lower() not in ("dnp", "true", "yes", "not fitted", "1"), [(a, *self.colocar(w, x, y, rot, base)) for a, w in mod.get(i, [])],
+                              origem=c.get("SOURCEUNIQUEID", "") + "|" + c.get("SOURCEHIERARCHICALPATH", ""))
         return saida
 
 

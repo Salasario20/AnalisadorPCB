@@ -26,6 +26,13 @@ O que o resultado **não** garante. Leia antes de assinar um relatório.
 - O programa impede algumas saídas fáceis (veja [as travas da decisão](claude.md#o-que-o-programa-não-aceita)), mas não verifica se o raciocínio está certo.
 - **O responsável técnico deve ler cada justificativa.**
 
+## Do esquema
+
+- É um leitor, não um editor. A aparência é próxima da original, mas não idêntica: a letra é outra, e imagens do Altium e do Eagle não aparecem.
+- Esquema do KiCad 5 ou mais antigo (`.sch` começando com `EESchema`) não é lido. Abrir e salvar no KiCad atual resolve.
+- Clicar em um barramento não seleciona nada: ele reúne várias redes. As etiquetas de cada sinal funcionam.
+- O Claude não recebe o esquema. Ele continua analisando as ligações lidas da placa.
+
 ## Dos testes feitos
 
 - As contas foram conferidas contra soluções conhecidas. **Não foram comparadas com medição em bancada**, como termografia, TDR ou analisador de espectro.

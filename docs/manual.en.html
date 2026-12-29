@@ -5,7 +5,7 @@ b,th{font-weight:800}p,li{margin:4pt 0}ol,ul{padding-left:18pt;margin:4pt 0}img{
 table{border-collapse:collapse;width:100%;margin:8pt 0;font-size:10.5pt}th,td{text-align:left;vertical-align:top;padding:6pt 8pt 6pt 0;border-bottom:1px solid #d5dbde}th{border-bottom:2px solid #15191c}tr{break-inside:avoid}
 .c{background:#e5f5ec;border-radius:9px;padding:9pt 13pt;margin:11pt 0;break-inside:avoid}.q{break-before:page}
 </style></head><body>
-<h1>PCB Analyzer</h1><p class="s">User manual · Version 0.9.4</p>
+<h1>PCB Analyzer</h1><p class="s">User manual · Version 0.10.0</p>
 <p>PCB Analyzer verifies the design of a printed circuit board from its original file. The program measures the copper, calculates consumption, temperature, current loops, impedance and voltage drop, reviews the netlist with Claude and issues a technical report in PDF. In Windows, the program appears as <b>Analisador de PCB</b>.</p>
 <div class="c"><b>The board file is never changed.</b> It is opened read-only. The corrections are written recommendations, to be applied by the designer.</div>
 <h2>1. Connecting to Claude</h2>
@@ -52,6 +52,9 @@ table{border-collapse:collapse;width:100%;margin:8pt 0;font-size:10.5pt}th,td{te
 <p>For an item to correct or test, <b>Accept with justification</b> records the decision of the designer. The report identifies this acceptance as recorded by the responsible engineer.</p>
 <h3>Correction cycle</h3>
 <p>Keep the program open while correcting the design. When the board is saved, the layout is measured again and only the changed points are evaluated again. If the circuit changes, select <b>Analyze again</b>.</p>
+<h3>Schematic next to the board</h3>
+<figure><img src="figuras/en-esquema.jpg"><figcaption>The same item in the schematic and on the board.</figcaption></figure>
+<p>When the schematic file is in the same folder as the board, it opens to the left of the 3D view. Clicking a component or a connection highlights the same item on both sides. The same happens when an item of the list or of a map is selected. The <b>Schematic</b> button in the top bar shows and hides the panel, and <b>Change</b> selects another file. Schematics from KiCad 6 onwards, Altium and Eagle 6 onwards are accepted. The file is opened read-only.</p>
 <h2 class="q">5. Maps</h2>
 <figure><img src="figuras/en-calor.jpg"><figcaption>Thermal map with simultaneous maximum consumption.</figcaption></figure>
 <table><tr><th>Map</th><th>Quantity</th><th>Method</th></tr>

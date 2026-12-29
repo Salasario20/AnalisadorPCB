@@ -5,7 +5,7 @@ b,th{font-weight:800}p,li{margin:4pt 0}ol,ul{padding-left:18pt;margin:4pt 0}img{
 table{border-collapse:collapse;width:100%;margin:8pt 0;font-size:10.5pt}th,td{text-align:left;vertical-align:top;padding:6pt 8pt 6pt 0;border-bottom:1px solid #d5dbde}th{border-bottom:2px solid #15191c}tr{break-inside:avoid}
 .c{background:#e5f5ec;border-radius:9px;padding:9pt 13pt;margin:11pt 0;break-inside:avoid}.q{break-before:page}
 </style></head><body>
-<h1>PCB Analyzer</h1><p class="s">Benutzerhandbuch · Version 0.9.4</p>
+<h1>PCB Analyzer</h1><p class="s">Benutzerhandbuch · Version 0.10.0</p>
 <p>PCB Analyzer prüft den Entwurf einer Leiterplatte anhand der Originaldatei. Das Programm vermisst das Kupfer, berechnet Stromaufnahme, Temperatur, Stromschleifen, Impedanz und Spannungsabfall, prüft die Netzliste mit Claude und stellt einen technischen Bericht als PDF aus. In Windows erscheint das Programm als <b>Analisador de PCB</b>.</p>
 <div class="c"><b>Die Leiterplattendatei wird nie verändert.</b> Sie wird nur zum Lesen geöffnet. Die Korrekturen sind schriftliche Empfehlungen, die vom Entwickler umgesetzt werden.</div>
 <h2>1. Verbindung mit Claude</h2>
@@ -52,6 +52,9 @@ table{border-collapse:collapse;width:100%;margin:8pt 0;font-size:10.5pt}th,td{te
 <p>Bei einem zu korrigierenden oder zu prüfenden Punkt erfasst <b>Mit Begründung akzeptieren</b> die Entscheidung des Entwicklers. Der Bericht kennzeichnet diese Freigabe als von der verantwortlichen Person erfasst.</p>
 <h3>Korrekturzyklus</h3>
 <p>Lassen Sie das Programm während der Korrektur geöffnet. Beim Speichern der Leiterplatte wird das Layout neu vermessen, und nur die geänderten Punkte werden neu bewertet. Ändert sich die Schaltung, wählen Sie <b>Erneut analysieren</b>.</p>
+<h3>Schaltplan neben der Leiterplatte</h3>
+<figure><img src="figuras/de-esquema.jpg"><figcaption>Derselbe Punkt im Schaltplan und auf der Leiterplatte.</figcaption></figure>
+<p>Liegt die Schaltplandatei im selben Ordner wie die Leiterplatte, öffnet sie sich links neben der 3D-Ansicht. Ein Klick auf ein Bauteil oder eine Verbindung hebt dasselbe Element auf beiden Seiten hervor. Dies gilt auch bei der Auswahl eines Punktes in der Liste oder in einer Karte. Die Schaltfläche <b>Schaltplan</b> in der oberen Leiste blendet den Bereich ein und aus, mit <b>Wechseln</b> wird eine andere Datei gewählt. Unterstützt werden Schaltpläne ab KiCad 6, von Altium und ab Eagle 6. Die Datei wird nur zum Lesen geöffnet.</p>
 <h2 class="q">5. Karten</h2>
 <figure><img src="figuras/de-calor.jpg"><figcaption>Temperaturkarte bei gleichzeitiger maximaler Stromaufnahme.</figcaption></figure>
 <table><tr><th>Karte</th><th>Größe</th><th>Verfahren</th></tr>

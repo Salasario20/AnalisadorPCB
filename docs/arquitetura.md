@@ -37,6 +37,7 @@ Três decisões explicam o resto:
 | `main.py` | Entrada do programa e `--autoteste` |
 | `abrir.py` | Descobre o tipo do arquivo pelo conteúdo e chama o leitor |
 | `kicad_pcb.py`, `altium.py`, `eagle.py`, `odb.py`, `ipc2581.py` | Leitores. Todos devolvem uma `Placa` |
+| `esquema.py`, `esquema_outros.py` | Leitores de esquema (KiCad; Altium e Eagle) e o cruzamento com a placa |
 | `malhas.py` | Preenche malha que só veio com o contorno; descobre a rede de plano sem nome |
 | `modelo.py` | `Placa`, `Camada`, `Trilha`, `Pad`, `Malha`, `Furo` e `Peca` |
 | `geometria.py` | Cobre por camada e rede, caminho entre pads, trechos sem GND |
@@ -52,7 +53,7 @@ Três decisões explicam o resto:
 | `relatorio.py` | PDF |
 | `idioma.py`, `idiomas/*.json` | Textos, números e datas em três idiomas |
 | `janela.py` | Janela Qt e a ponte com a tela |
-| `web/fonte/` | A tela: `app.js` (interface), `palco.js` (3D), `malha.js` e `leitor.js` (modelos) |
+| `web/fonte/` | A tela: `app.js` (interface), `palco.js` (3D), `esquema.js` (esquema), `malha.js` e `leitor.js` (modelos) |
 
 `sessao.py` não depende da janela. Os testes e o `tools/lote.py` usam o programa inteiro sem abrir tela.
 
@@ -68,6 +69,19 @@ Peca(ref, valor, encapsulamento, ..., pinos={"1": "GND"}, montada=True)
 ```
 
 Arcos e formas chegam já convertidos em segmentos e polígonos. Referência repetida, comum em painel, vira `U1#2`.
+
+## O esquema
+
+Os leitores de esquema devolvem folhas com desenho pronto e uma estrutura de união dos pontos que se tocam. O cruzamento com a placa **não usa o nome das redes**, que cada programa forma de um jeito:
+
+1. Fios, junções, etiquetas e pinos que se tocam formam um grupo. Etiquetas globais, hierárquicas, portas e símbolos de energia juntam grupos de folhas diferentes.
+2. Cada pino do grupo é procurado na placa pelo componente e pelo número.
+3. A rede do grupo é a da maioria dos pinos. Os pinos que discordam viram aviso de diferença.
+4. Só um grupo sem nenhum pino usa o nome.
+
+No Altium, o componente é encontrado pelo código que a placa guarda (`SOURCEUNIQUEID`). Ele inclui o caminho das folhas, e por isso cada canal repetido vira uma folha própria.
+
+A tela desenha em canvas e só devolve o que foi clicado: `{peca}`, `{rede}` ou `{folha}`. O destaque passa sempre por `destacar()`, em `app.js`, que avisa o 3D e o esquema.
 
 ## A sequência da análise
 

@@ -53,6 +53,18 @@ Aceita `.tgz`, `.zip`, `.tar` e pasta, inclusive com arquivos internos no format
 
 XML aberto, exportado por vários programas. Foi o primeiro formato do projeto e serve de referência: a mesma placa é lida pelo `.kicad_pcb` e pelo IPC-2581, e os resultados têm de ser iguais.
 
+## Esquemas
+
+| Formato | Módulo | Observação |
+|---|---|---|
+| KiCad 6 ou mais novo `.kicad_sch` | `esquema.py` | Folhas hierárquicas, folha repetida, símbolo com várias partes, pinos empilhados, barramento |
+| Altium `.SchDoc` | `esquema_outros.py` | Folhas pelo `.PrjPcb`; canais repetidos |
+| Eagle 6 ou mais novo, Fusion `.sch` | `esquema_outros.py` | Várias folhas e módulos |
+
+**Conferência das ligações:** a netlist de 5 projetos públicos de KiCad (bitaxeUltra, candleLightFD, HackRF One, moteus c1 e ESP32-EVB) foi comparada com a do `kicad-cli` 7. As 766 redes ficaram idênticas. Nas 7 placas de Altium e Eagle conferidas, nenhum pino ficou em rede diferente da placa.
+
+ODB++ e IPC-2581 não trazem esquema, mas aceitam um escolhido à mão: a placa em IPC-2581 funciona com o `.kicad_sch` do projeto.
+
 ## Por que não Gerber
 
 O Gerber descreve o desenho de cada camada para a fábrica. Ele não diz que um retângulo é o pino 3 do U2 nem que uma trilha é a rede de 3,3 V. Sem isso não há consumo, retorno, ESD nem revisão de circuito.

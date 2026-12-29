@@ -1,6 +1,7 @@
 // Tela do programa. Todo texto vindo da placa entra por textContent, nunca como HTML.
 import { Palco } from './palco.js';
 import { Leitor } from './leitor.js';
+import { Esquema } from './esquema.js';
 
 const $ = (s) => document.querySelector(s);
 const el = (tag, cls, txt, filhos = []) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; e.append(...filhos); return e; };
@@ -36,7 +37,7 @@ async function abrir(caminho, denovo) {
   if (!antes) { conversa = []; desenharConversa(); espera_ia(true); }
   await quadro();
   if (palco) { palco.medir(); await tentar(tr('Montando a visualização 3D…'), async () => palco.montar(JSON.parse(new TextDecoder().decode(await lerArquivo(d.cena))), !!antes)); }
-  receber(d.resumo); fecharCartao(); abrirMapa(antes ? mapaAtual : ''); pecasReais(minha);
+  receber(d.resumo); fecharCartao(); abrirMapa(antes ? mapaAtual : ''); pecasReais(minha); carregarEsquema(!!antes);
   if (antes) {
     const n = R.claude.avaliando; recado(R.claude.velha ? tr('O circuito foi alterado. Execute a análise novamente.') : n ? tr('Placa atualizada. Concluindo os pontos alterados…') : tr('Placa atualizada.'));
     if (!R.claude.velha && n) reavaliar(minha);
@@ -88,7 +89,7 @@ function textosFixos() {        // os textos do index.html, guardados em portugu
 }
 function ligarIdioma(l, cat) {
   fixos ??= textosFixos(); lingua = l; catalogo = cat; document.documentElement.lang = { pt: 'pt-BR', en: 'en', de: 'de' }[l]; for (const f of fixos) f(cat);
-  $('#s-idioma').value = l; $('#s-modelo').value = modelo; document.title = R ? `${R.nome} · ${tr('Analisador de PCB')}` : tr('Analisador de PCB'); pintarModelos(); mostrarConta(); desenharConversa();
+  $('#s-idioma').value = l; $('#s-modelo').value = modelo; document.title = R ? `${R.nome} · ${tr('Analisador de PCB')}` : tr('Analisador de PCB'); pintarModelos(); mostrarConta(); desenharConversa(); if (esq?.d) desenharDiferencas(esq.d.diferencas); else if (temEsquema === false && esq && R) carregarEsquema(true);
 }
 async function mudarIdioma(l) {
   $('#recado').hidden = true;
@@ -116,7 +117,7 @@ function configurar() {
 let relAn = null, fimPrev = 0, iniAn = 0, fracao = 0;
 const tempo = (s) => s >= 90 ? tr`${Math.round(s / 60)} minutos` : s >= 55 ? tr('1 minuto') : tr`${Math.max(5, Math.round(s / 5) * 5)} segundos`;
 function espera_ia(liga) {
-  $('#trabalho').classList.toggle('analisando', liga); $('#analise').hidden = !liga; $('#s-idioma').disabled = liga; $('#b-pdf').hidden = liga; $('#b-abrir').hidden = liga;
+  $('#trabalho').classList.toggle('analisando', liga); $('#analise').hidden = !liga; $('#s-idioma').disabled = liga; $('#b-pdf').hidden = liga; $('#b-sch').hidden = liga || !R; $('#b-abrir').hidden = liga;
   if (!liga) { clearInterval(relAn); relAn = null; } if (liga) $('#an-etapas').replaceChildren(), $('#an-texto').replaceChildren(), $('#an-tempo').textContent = tr('Preparando a placa…'), $('#an-erro').hidden = true, $('#an-barra i').style.width = '0';
   if (palco) { palco.gMarcas && (palco.ver.marcas = !liga && $('#v-marcas').checked); palco.ver.nomes = !liga && $('#v-nomes').checked; palco.grupo && palco.aplicarVer(); palco.medir(); palco.girar(liga); if (!liga && palco.grupo) palco.vista('3d'); }
 }
@@ -147,7 +148,7 @@ async function falhaAn(texto) {
     el('p', 'suave', tr('As etapas concluídas estão guardadas e não serão repetidas.')), M,
     el('div', 'acoes', null, [bt(tr('Tentar novamente'), () => analisar(vez), true), bt(tr('Trocar de conta'), () => { guardada = R.caminho; mostrarEntrada(); terminalIa('trocar'); }), bt(tr('Voltar ao início'), voltarInicio)])); pintarModelos(M);
 }
-function voltarInicio() { vez++; R = null; espera_ia(false); $('#trabalho').hidden = true; $('#b-pdf').hidden = true; $('#inicio').hidden = false; $('#nome-placa').textContent = ''; document.title = tr('Analisador de PCB'); mostrarConta(); listarRecentes(); }
+function voltarInicio() { vez++; R = null; espera_ia(false); $('#trabalho').hidden = true; $('#b-pdf').hidden = $('#b-sch').hidden = true; $('#inicio').hidden = false; $('#nome-placa').textContent = ''; document.title = tr('Analisador de PCB'); mostrarConta(); listarRecentes(); }
 async function reavaliar(minha) {
   try { const r = await pedir('ia_reavaliar'); if (minha !== vez || r.cancelado) return true; receber(r.resumo); if (mapaAtual) abrirMapa(mapaAtual); return true; } catch (e) { recado(tr`Os pontos alterados não foram concluídos. ${e.message}`); return false; }
 }
@@ -178,6 +179,51 @@ function receber(r) {
 }
 async function salvar(mud) { const d = await pedir('salvar', { mudancas: mud }); receber(d.resumo); if (mapaAtual) abrirMapa(mapaAtual); if (d.aviso) recado(d.aviso); if (R.claude.pronta && R.claude.avaliando) reavaliar(vez); }
 
+// ---------- esquema ao lado da placa: o que é clicado em um aparece no outro ----------
+let esq = null, doEsquema = false, vezEsq = 0, temEsquema = false;
+function destacar(o) { palco?.realcar(o); esq?.realcar(o, !doEsquema); }
+function clicarNoEsquema(a) {
+  doEsquema = true;
+  try { if (mapaAtual && (a.peca || a.rede)) { noMapa(a); esq.realcar({ pecas: a.peca ? [a.peca] : [], redes: a.rede ? [a.rede] : [] }, false); } else if (a.peca) abrirPeca(a.peca, true); else if (a.rede) abrirRede(a.rede, true); else fecharCartao(); } finally { doEsquema = false; }
+}
+function verEsquema(liga, grava = true) {
+  if (grava) { opcoes.esquema = liga; pedir('ver_esquema', { aberto: liga }).catch(() => {}); }
+  $('#trabalho').classList.toggle('com-esquema', liga); $('#esquema').hidden = $('#divisoria').hidden = !liga; $('#b-sch').setAttribute('aria-pressed', liga); $('#trabalho').classList.remove('lateral'); dividir(opcoes.divisoria, false); palco?.medir(); esq?.medir();
+}
+function dividir(v, grava = true) { v = opcoes.divisoria = Math.min(.75, Math.max(.2, v || .5)); $('#meio').style.setProperty('--div', `${v * 100}fr`); $('#meio').style.setProperty('--resto', `${(1 - v) * 100}fr`); if (grava) pedir('ver_esquema', { divisoria: v }).catch(() => {}); }
+async function carregarEsquema(manter, escolher = false) {
+  const eu = ++vezEsq, minha = vez, A = $('#esq-aviso'); if (!manter && !escolher) { esq.usar(null); temEsquema = false; $('#esq-dif').hidden = $('#esq-folha').hidden = true; $('#esq-nome').textContent = ''; verEsquema(false, false); }
+  let d = null, erro = ''; try { const r = await pedir('esquema', { escolher }); if (r.cancelado) return; if (r.url) d = JSON.parse(new TextDecoder().decode(await lerArquivo(r.url))); } catch (e) { erro = e.message; }
+  if (eu !== vezEsq || minha !== vez) return; if (erro && (manter || escolher) && esq.d) { recado(erro); return; }
+  temEsquema = !!d; esq.usar(d, manter); A.hidden = !!d;
+  if (!d) {
+    const b = el('button', 'botao principal', tr('Abrir esquema')); b.onclick = () => carregarEsquema(false, true); $('#esq-nome').textContent = tr('Esquema');
+    A.replaceChildren(el('b', '', erro ? tr('O esquema não foi aberto') : tr('Nenhum esquema encontrado ao lado da placa')), el('p', '', erro || tr('Escolha o arquivo do esquema deste projeto: .kicad_sch, .SchDoc, .PrjPcb ou .sch do Eagle. Ele também é aberto somente para leitura.')), b);
+  } else {
+    $('#esq-nome').textContent = d.arquivo; $('#esq-nome').title = d.arquivo; desenharDiferencas(d.diferencas); pintarFolhas();
+    if (R && !$('#cartao').hidden && palco?.ultimo) esq.realcar(palco.ultimo, false);
+  }
+  if ((d && opcoes.esquema) || escolher) verEsquema(true, escolher); else if (manter && !d) verEsquema(false, false);
+}
+function pintarFolhas() {
+  const S = $('#esq-folha'); if (!esq?.d) return; const l = esq.d.folhas, com = new Set(esq.sel.pecas.size || esq.sel.redes.size ? esq.folhasDe() : []); S.hidden = l.length < 2; if (S.hidden) return;
+  S.replaceChildren(...l.map((f, i) => { const o = el('option', '', (com.has(i) ? '● ' : '') + f.nome); o.value = i; o.selected = i === esq.n; return o; })); S.title = com.size ? tr('O ponto marca as folhas que contêm a seleção.') : '';
+}
+function desenharDiferencas(d) {
+  const D = $('#esq-dif'), n = d.so_esquema.length + d.so_placa.length + d.pinos.length; D.hidden = !n; D.open = false; if (!n) return; const [S, C] = D.children, l = [];
+  S.textContent = n === 1 ? tr('1 diferença entre o esquema e a placa') : tr`${n} diferenças entre o esquema e a placa`;
+  if (d.so_esquema.length) l.push(el('p', '', tr`Somente no esquema: ${d.so_esquema.slice(0, 40).join(', ')}`)); if (d.so_placa.length) l.push(el('p', '', tr`Somente na placa: ${d.so_placa.slice(0, 40).join(', ')}`));
+  for (const p of d.pinos.slice(0, 30)) l.push(el('p', '', tr`${p.ref} pino ${p.pino}: rede ${p.placa} na placa e ${p.esquema} no esquema`)); l.push(el('p', 'suave', tr('Atualize a placa a partir do esquema no programa de projeto.'))); C.replaceChildren(...l);
+}
+function ligarEsquema() {
+  esq = new Esquema($('#esq-tela'), clicarNoEsquema, pintarFolhas); $('#esq-folha').onchange = (e) => esq.trocar(+e.target.value); $('#esq-caber').onclick = () => esq.ajustar(); $('#esq-abrir').onclick = () => carregarEsquema(false, true).then(() => {}); $('#esq-fechar').onclick = () => verEsquema(false);
+  $('#b-sch').onclick = () => verEsquema($('#esquema').hidden);
+  const D = $('#divisoria'), M = $('#meio'); let arrasta = false; D.onpointerdown = (e) => { arrasta = true; D.setPointerCapture(e.pointerId); e.preventDefault(); }; D.onpointerup = D.onpointercancel = () => { if (arrasta) { arrasta = false; dividir(opcoes.divisoria); } };
+  D.onpointermove = (e) => { if (!arrasta) return; const b = M.getBoundingClientRect(); dividir(M.classList.contains('empilha') ? (e.clientY - b.top) / b.height : (e.clientX - b.left) / b.width, false); }; D.ondblclick = () => dividir(.5);
+  D.onkeydown = (e) => { const s = { ArrowLeft: -.05, ArrowUp: -.05, ArrowRight: .05, ArrowDown: .05 }[e.key]; if (s) { e.preventDefault(); dividir(opcoes.divisoria + s); } };
+  new ResizeObserver(() => M.classList.toggle('empilha', M.clientWidth < 720)).observe(M);
+}
+
 // ---------- lista ----------
 function listar() {
   const F = $('#filtros'); F.replaceChildren();
@@ -202,7 +248,7 @@ function botaoItem(i) {
 }
 
 // ---------- cartões ----------
-function fecharCartao() { $('#cartao').hidden = true; $('#lista').hidden = false; palco?.realcar(); }
+function fecharCartao() { $('#cartao').hidden = true; $('#lista').hidden = false; destacar(); }
 function novoCartao() {
   if (mapaAtual) abrirMapa('');
   mostrarAba('res'); const c = $('#cartao'); c.replaceChildren(); c.hidden = false; $('#lista').hidden = true; c.scrollTop = 0;
@@ -223,7 +269,7 @@ function abrirItem(id) {
   if (['Corrigir', 'Recomendação', 'Ensaio'].includes(i.veredito)) { const a = el('button', 'botao', tr('Aceitar com justificativa')); a.onclick = () => aceitar(i); ac.push(a); }
   if (i.aceite) { const a = el('button', 'botao', tr('Remover aceite')); a.onclick = () => salvar([{ grupo: 'aceite', alvo: i.id, texto: '' }]).then(fecharCartao).catch((e) => recado(e.message)); ac.push(a); }
   c.append(el('div', 'acoes', null, ac));
-  if (palco) { palco.realcar({ redes: i.redes, pecas: i.pecas, linha: i.linha, id: i.id, vidro: ['retorno', 'largura'].includes(i.regra) }); palco.enquadrar(i); }
+  destacar({ redes: i.redes, pecas: i.pecas, linha: i.linha, id: i.id, vidro: ['retorno', 'largura'].includes(i.regra) }); palco?.enquadrar(i);
 }
 function aceitar(i) {
   const j = janela(tr('Aceitar com justificativa'), tr`${i.titulo}. O item passa para a situação Aceito, e a justificativa consta no relatório como registrada pelo responsável.`);
@@ -248,15 +294,15 @@ function campos(c, d, volta) {
   if (d.pode_ia) { const a = el('button', 'botao', tr('Consultar datasheet')); a.onclick = () => datasheet(d, volta); ac.append(a); }
   c.append(ac);
 }
-async function abrirPeca(ref) {
+async function abrirPeca(ref, esquema = doEsquema) {
   const d = await pedir('peca', { ref }).catch((e) => recado(e.message)); if (!d) return; const c = novoCartao();
   c.append(el('h2', '', d.titulo), el('p', 'suave', [d.funcao, d.tipo, d.encapsulamento, d.lado === 'topo' ? tr('Face superior') : tr('Face inferior')].filter(Boolean).join(' · ')));
   if (d.datasheet) { const a = el('button', 'botao', tr('Abrir datasheet')); a.onclick = () => pedir('link', { url: d.datasheet }); c.append(el('div', 'acoes', null, [a])); }
   itensDe(c, d.itens); campos(c, d, () => abrirPeca(ref));
   const pinos = d.pinos.filter((p) => p[1]); if (pinos.length) { c.append(el('h3', '', tr('Pinos conectados')), el('div', 'fichas', null, pinos.slice(0, 120).map(([a, r]) => { const b = el('button', 'ficha', `${a}: ${r}`); b.onclick = () => abrirRede(r); return b; }))); }
-  const q = palco?.pecas.get(ref)?.p; if (palco) { palco.realcar({ pecas: [ref] }); if (q) palco.focar(q.x, q.y, q.lado, Math.max(6, q.w, q.d)); }
+  const q = palco?.pecas.get(ref)?.p; palco?.realcar({ pecas: [ref] }); esq?.realcar({ pecas: [ref] }, !esquema); if (q) palco.focar(q.x, q.y, q.lado, Math.max(6, q.w, q.d));
 }
-async function abrirRede(rede) {
+async function abrirRede(rede, esquema = doEsquema, mover = true) {
   const d = await pedir('rede', { rede }).catch((e) => recado(e.message)); if (!d) return; const c = novoCartao();
   c.append(el('h2', '', d.titulo), el('p', 'suave', d.tipo), linhas(d.linhas)); if (d.corrente) {
     const k = d.corrente; c.append(el('h3', '', k.digitado ? tr`Corrente informada: ${k.total}` : tr`Corrente máxima: ${k.total}`), el('p', 'suave', k.digitado ? tr('Soma do consumo máximo dos componentes:') : tr('Soma do consumo máximo dos componentes em operação simultânea:')));
@@ -264,7 +310,7 @@ async function abrirRede(rede) {
     if (k.externas.length) c.append(el('p', 'suave', tr`As cargas externas ligadas em ${k.externas.join(', ')} não estão incluídas.`));
   }
   itensDe(c, d.itens); campos(c, d, () => abrirRede(rede)); c.append(...fichas(tr('Componentes ligados'), d.ligadas, abrirPeca));
-  palco?.realcar({ redes: [rede] });
+  palco?.realcar({ redes: [rede] }); if (mover) palco?.mostrarRede(rede); esq?.realcar({ redes: [rede] }, !esquema);
 }
 function itensDe(c, ids) { const l = R.itens.filter((i) => ids.includes(i.id)); if (!l.length) return; c.append(el('h3', '', tr('Verificações relacionadas')), ...l.map(botaoItem)); }
 
@@ -302,7 +348,7 @@ function mostrarAba(a) {
 }
 // ---------- entrada: primeiro o login, depois a placa ----------
 let naEntrada = false, guardada = null;
-function mostrarEntrada() { naEntrada = true; if (R) { vez++; R = null; espera_ia(false); $('#trabalho').hidden = true; $('#b-pdf').hidden = true; } $('#entrada').hidden = false; $('#inicio').hidden = true; $('#b-abrir').hidden = true; $('#entrada-ia').append($('#ia-estado')); }
+function mostrarEntrada() { naEntrada = true; if (R) { vez++; R = null; espera_ia(false); $('#trabalho').hidden = true; $('#b-pdf').hidden = $('#b-sch').hidden = true; } $('#entrada').hidden = false; $('#inicio').hidden = true; $('#b-abrir').hidden = true; $('#entrada-ia').append($('#ia-estado')); }
 function sairDaEntrada() {
   if (!naEntrada && !$('#inicio').hidden) return; naEntrada = false; $('#entrada').hidden = true; $('#b-abrir').hidden = false; $('#p-ia').insertBefore($('#ia-estado'), $('#ia-form'));
   if (!R) $('#inicio').hidden = false; mostrarConta(); const g = guardada; guardada = null; if (g) abrir(g);
@@ -361,8 +407,8 @@ async function abrirMapa(nome) {
   let m; try { m = await pedir('mapa', { nome }); } catch (e) { m = null; if (eu === vezMapa) recado(e.message); } finally { clearInterval(rel); } if (eu !== vezMapa) return; if (!m) return abrirMapa('');
   await palco?.usarMapa(m); if (eu !== vezMapa) return;
   M.replaceChildren(el('h2', '', m.titulo), el('p', 'resumo', m.resumo));
-  const abrir = (c, b) => { const ja = b.nextElementSibling?.classList.contains('detalhe'); M.querySelector('.detalhe')?.remove(); M.querySelector('.item.aberto')?.classList.remove('aberto'); if (ja) { palco?.realcar(); palco?.vista('3d'); return; }
-    b.classList.add('aberto'); b.after(el('div', 'detalhe', null, [el('p', '', c.texto), ...(c.conserto ? [el('div', 'conserto', null, [el('h3', '', tr('Correção recomendada')), el('p', '', c.conserto)])] : [])])); palco?.mostrarCartao(c); };
+  const abrir = (c, b) => { const ja = b.nextElementSibling?.classList.contains('detalhe'); M.querySelector('.detalhe')?.remove(); M.querySelector('.item.aberto')?.classList.remove('aberto'); if (ja) { destacar(); palco?.vista('3d'); return; }
+    b.classList.add('aberto'); b.after(el('div', 'detalhe', null, [el('p', '', c.texto), ...(c.conserto ? [el('div', 'conserto', null, [el('h3', '', tr('Correção recomendada')), el('p', '', c.conserto)])] : [])])); palco?.mostrarCartao(c); esq?.realcar(c, !doEsquema); };
   for (const c of m.cartoes) { const b = el('button', 'item', null, [el('i', `bola b-${CLASSE[c.veredito]}`), el('span', '', null, [el('b', '', c.titulo), el('span', '', c.valor)])]); b.onclick = () => abrir(c, b); M.append(b); c.botao = b; }
   M.append(el('p', 'nota', m.nota)); M.scrollTop = 0; mapaDados = m;
   const L = $('#legenda'), [t, barra, pontas, cz] = L.children; t.textContent = m.legenda.titulo; barra.style.background = COR_MAPA; pontas.children[0].textContent = m.legenda.min; pontas.children[1].textContent = m.legenda.max; cz.textContent = m.legenda.cinza ? tr`Cinza: ${m.legenda.cinza}` : ''; L.hidden = false;
@@ -398,9 +444,9 @@ async function glb() {
 
 // ---------- ligar tudo ----------
 function ligar() {
-  try { palco = new Palco($('#tela'), (a) => mapaAtual ? noMapa(a) : a.item ? abrirItem(a.item) : a.peca ? abrirPeca(a.peca) : a.rede ? abrirRede(a.rede) : fecharCartao(), (redes) => pedir('interno', { redes })); }
+  try { palco = new Palco($('#tela'), (a) => mapaAtual ? noMapa(a) : a.item ? abrirItem(a.item) : a.peca ? abrirPeca(a.peca) : a.rede ? abrirRede(a.rede, false, false) : fecharCartao(), (redes) => pedir('interno', { redes })); }
   catch { palco = null; $('#sem3d').hidden = false; $('#tela').hidden = true; $('#vistas').hidden = true; $('#dica').hidden = true; $('#b-glb').disabled = true; }
-  $('#b-abrir').onclick = $('#b-abrir2').onclick = () => abrir(); $('#b-pdf').onclick = pdf; for (const b of document.querySelectorAll('#mapas button')) b.onclick = () => abrirMapa(b.dataset.m); $('#b-glb').onclick = glb;
+  ligarEsquema(); $('#b-abrir').onclick = $('#b-abrir2').onclick = () => abrir(); $('#b-pdf').onclick = pdf; for (const b of document.querySelectorAll('#mapas button')) b.onclick = () => abrirMapa(b.dataset.m); $('#b-glb').onclick = glb;
   for (const b of $('#vistas').children) b.onclick = () => palco.vista(b.dataset.v);
   for (const k of ['pecas', 'marcas', 'nomes']) $(`#v-${k}`).onchange = (e) => { if (palco) { palco.ver[k] = e.target.checked; palco.aplicarVer(); } };
   $('#c-cor').onchange = (e) => palco?.pintar(e.target.value);
@@ -426,10 +472,11 @@ new QWebChannel(qt.webChannelTransport, async (c) => {
   ponte.andamento.connect((t) => { if (!$('#espera').hidden) $('#espera-t').textContent = t; });
   ponte.progresso.connect((t) => { if (relAn) progresso(JSON.parse(t)); });
   ponte.mudou.connect((caminho) => { if ($('#espera').hidden && $('#analise').hidden && R) abrir(caminho, true); });
-  await document.fonts.load('800 44px Inter').catch(() => {}); ligar();
+  ponte.esquema_mudou.connect(() => { if (R && temEsquema) carregarEsquema(true).then(() => recado(tr('Esquema atualizado.'))); });
+  await Promise.all(['600 20px Inter', '800 44px Inter'].map((f) => document.fonts.load(f))).catch(() => {}); ligar();
   const i = await pedir('inicio'); opcoes = i.opcoes; modelo = opcoes.modelo; ligarIdioma(opcoes.idioma, i.catalogo); pedir('registrar', { texto: `GPU ${palco ? palco.gpu() : 'sem 3D'}; escala ${devicePixelRatio}` }).catch(() => {});
   desenharRecentes(i.recentes);
-  window.analisador = { mudarIdioma, configurar, escala, escolherModelo, pedir, abrir, abrirItem, abrirPeca, abrirRede, fecharCartao, fechar, mostrarAba, abrirMapa, pdf, get palco() { return palco; }, get R() { return R; } };
+  window.analisador = { mudarIdioma, configurar, escala, escolherModelo, pedir, abrir, abrirItem, abrirPeca, abrirRede, fecharCartao, fechar, mostrarAba, abrirMapa, pdf, verEsquema, get esq() { return esq; }, get palco() { return palco; }, get R() { return R; } };
   guardada = i.abrir || null;
   // com o Claude ligado antes, a placa já abre com a análise rodando
   mostrarEntrada(); $('#entrada').hidden = true; ocupado(tr('Verificando a conta do Claude…')); await situacaoIa(); ocupado(''); if (iaPronta) sairDaEntrada(); else $('#entrada').hidden = false;

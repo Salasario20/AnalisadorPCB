@@ -14,7 +14,7 @@ import time
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 
 from .idioma import T, de_novo, fonte as fonte_de, pt
-from . import VERSAO, analise, ia, idioma, mapas
+from . import VERSAO, analise, esquema, ia, idioma, mapas
 from .abrir import abrir_placa
 from .checagens import ATENCAO, FORA, GRUPOS, NAO_AVALIADO, AVALIANDO, CORRIGIR, Contexto, capacidade, checar, amp, maiuscula, nome_tipo, num, origem, situacao
 from .geometria import Geo
@@ -83,6 +83,7 @@ class Sessao:
         self.itens = []
         self.trava = threading.RLock()
         self._parou = threading.Event()
+        self._arqs_esquema = []
         self.tmp = tempfile.TemporaryDirectory(prefix="analisador-abrir-", ignore_cleanup_errors=True)
 
     # ---------- abrir e guardar ----------
@@ -138,7 +139,7 @@ class Sessao:
             with open(self._arquivo_valores(), encoding="utf-8") as f:
                 lido = json.load(f)
             if isinstance(lido, dict):
-                base.update({k: v for k, v in lido.items() if k in ("ambiente", "redes", "pecas", "cobre_um", "claude", "aceites", "relatorio")})
+                base.update({k: v for k, v in lido.items() if k in ("ambiente", "redes", "pecas", "cobre_um", "claude", "aceites", "relatorio", "esquema")})
         except (OSError, ValueError):
             pass
         return base
@@ -153,7 +154,7 @@ class Sessao:
 
     def opcoes(self, **mudar):
         """O que vale para todas as placas: quem assina o relatório, o modelo do Claude e o ritmo medido das análises."""
-        arq, op = os.path.join(self.pasta, "opcoes.json"), dict(responsavel="", empresa="", ritmos={}, video="opengl", modelo="opus", idioma="", escala=1.0)
+        arq, op = os.path.join(self.pasta, "opcoes.json"), dict(responsavel="", empresa="", ritmos={}, video="opengl", modelo="opus", idioma="", escala=1.0, esquema=True, divisoria=0.5)
         try:
             with open(arq, encoding="utf-8") as f:
                 op.update({k: v for k, v in json.load(f).items() if k in op and type(v) is type(op[k])})
@@ -198,6 +199,31 @@ class Sessao:
             if t:
                 cartoes.append(dict(c, veredito=t[0], justificativa=t[1] or t[2], texto=t[3] or c["texto"], conserto=t[4] or c["conserto"], original=c["veredito"]))
         return dict(r, cartoes=cartoes, comentario=((dados.get("claude") or {}).get("comentarios") or {}).get(nome, ""))
+
+    # ---------- esquema ----------
+    def esquema(self, caminho=""):
+        """Esquema da placa aberta, já cruzado com ela. None quando não há arquivo. O caminho escolhido à mão fica guardado."""
+        with self.trava:
+            placa, guardado = self.placa, self.dados.get("esquema") or ""
+        arq = caminho or (guardado if os.path.isfile(guardado) else "") or esquema.achar(placa.local or placa.caminho)
+        if not arq:
+            self._arqs_esquema = []
+            return None
+        e = esquema.ler_esquema(arq, placa)
+        d = e.montar(placa)
+        if d["estranho"] and (caminho or not guardado):
+            raise ErroDeLeitura(T("O esquema {0} não corresponde a esta placa.", os.path.basename(arq)))
+        with self.trava:
+            if self.placa is not placa:
+                raise ErroDeLeitura(T("A placa foi trocada durante a leitura do esquema."))
+            self._arqs_esquema = e.arquivos
+            if caminho:
+                self.dados["esquema"] = os.path.abspath(caminho)
+                try:
+                    self._gravar(self._arquivo_valores(), self.dados)
+                except OSError:
+                    pass
+        return d
 
     # ---------- idioma ----------
     @property
