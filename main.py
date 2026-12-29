@@ -9,7 +9,12 @@ def _registro():
     from analisador.sessao import pasta_dados
     pasta = pasta_dados()
     os.makedirs(pasta, exist_ok=True)
-    f = open(os.path.join(pasta, "registro.txt"), "w", encoding="utf-8", buffering=1)
+    atual, antes = os.path.join(pasta, "registro.txt"), os.path.join(pasta, "registro-anterior.txt")
+    try:
+        os.replace(atual, antes)        # a falha costuma estar na abertura anterior
+    except OSError:
+        pass
+    f = open(atual, "w", encoding="utf-8", buffering=1)
     sys.stdout = sys.stderr = f
     return f.name
 

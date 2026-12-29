@@ -156,7 +156,7 @@ class Ponte(QObject):
         return _Demorado(lambda: self.s.refazer() or {})
 
     def _m_video(self, modo):
-        return self.s.opcoes(video=modo if modo in VIDEOS else VIDEOS[0])
+        return self.s.opcoes(video=modo if modo in VIDEOS else VIDEOS[0], video_escolhido=True, video_falhas=0)
 
     def _m_registrar(self, texto):
         print(f"[vídeo] modo {self.janela.modo}; {str(texto)[:300]}", file=sys.stderr)
@@ -197,8 +197,10 @@ class Ponte(QObject):
             return dict(url=QUrl.fromLocalFile(arq).toString())
         return _Demorado(ler)
 
-    def _m_ver_esquema(self, aberto=None, divisoria=None):
+    def _m_ver_esquema(self, aberto=None, divisoria=None, lateral=None):
         m = {} if aberto is None else dict(esquema=bool(aberto))
+        if lateral is not None:
+            m["lateral"] = bool(lateral)
         if divisoria is not None:
             m["divisoria"] = min(max(float(divisoria), 0.2), 0.75)
         self.s.opcoes(**m)
@@ -411,11 +413,12 @@ class Janela(QMainWindow):
             self.conferir_video(vez)
         elif not _vazia(self.vista.grab().toImage()):
             _confirmar_video(self.sessao)
+            self.sessao.opcoes(video_falhas=0)
         elif vez < 3:
             self.conferir_video(vez + 1)
         else:
             print("[vídeo] a janela ficou sem imagem com OpenGL; reabrindo com Direct3D", file=sys.stderr)
-            self.sessao.opcoes(video="direto")
+            self.sessao.opcoes(video="direto", video_escolhido=True)
             self.reabrir = True
             self.close()
 
@@ -443,7 +446,8 @@ def _preparar_video(modo, sessao):
     Não usar --disable-gpu-compositing: sem janela própria, o Chromium pinta na área de trabalho, no canto 0,0,
     e fica uma cópia parada do programa por cima de tudo (versões 0.7.1 e 0.7.2).
 
-    Se a abertura anterior com OpenGL não chegou a mostrar imagem, volta para Direct3D.
+    Se a abertura anterior com OpenGL não chegou a mostrar imagem, esta usa Direct3D. Só na segunda falha seguida a troca é
+    definitiva: um programa encerrado durante a abertura também deixa a marca.
     """
     modo = modo if modo in VIDEOS else VIDEOS[0]
     if sys.platform != "win32":
@@ -451,7 +455,10 @@ def _preparar_video(modo, sessao):
     marca = os.path.join(sessao.pasta, MARCA)
     if modo == "opengl" and os.path.exists(marca):
         print("[vídeo] a abertura anterior com OpenGL falhou; usando Direct3D", file=sys.stderr)
-        modo = sessao.opcoes(video="direto")["video"]
+        modo, n = "direto", sessao.opcoes()["video_falhas"] + 1
+        sessao.opcoes(video_falhas=n)
+        if n >= 2:                  # duas seguidas: o computador não aceita OpenGL
+            sessao.opcoes(video="direto", video_escolhido=True)
         _confirmar_video(sessao)
     if modo == "opengl":
         os.environ["QSG_RHI_BACKEND"] = "opengl"

@@ -154,7 +154,7 @@ class Sessao:
 
     def opcoes(self, **mudar):
         """O que vale para todas as placas: quem assina o relatório, o modelo do Claude e o ritmo medido das análises."""
-        arq, op = os.path.join(self.pasta, "opcoes.json"), dict(responsavel="", empresa="", ritmos={}, video="opengl", modelo="opus", idioma="", escala=1.0, esquema=True, divisoria=0.5)
+        arq, op = os.path.join(self.pasta, "opcoes.json"), dict(responsavel="", empresa="", ritmos={}, video="opengl", video_escolhido=False, video_falhas=0, modelo="opus", idioma="", escala=1.0, esquema=True, divisoria=0.5, lateral=True)
         try:
             with open(arq, encoding="utf-8") as f:
                 op.update({k: v for k, v in json.load(f).items() if k in op and type(v) is type(op[k])})
@@ -164,6 +164,8 @@ class Sessao:
         if op["idioma"] not in idioma.IDIOMAS:
             op["idioma"] = idioma.do_sistema()
         if op["video"] not in ("opengl", "direto"):        # modo "compativel" das versões 0.7.1 e 0.7.2
+            op["video"] = "opengl"
+        if op["video"] == "direto" and not op["video_escolhido"]:       # até a 0.10.0, uma única abertura interrompida trocava o modo para sempre
             op["video"] = "opengl"
         if mudar:
             op.update({k: v for k, v in mudar.items() if k in op and type(v) is type(op[k])})

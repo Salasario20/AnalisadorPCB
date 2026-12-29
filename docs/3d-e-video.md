@@ -47,7 +47,11 @@ Em alguns computadores com Direct3D, o Qt WebEngine mostra o quadro antes de a p
 
 ### A troca automática
 
-Se a janela ficar vazia com OpenGL, o programa reabre com Direct3D e guarda a escolha. O arquivo `video-em-teste` existe só entre a abertura e a confirmação de que há imagem. Se ele sobrar, o programa fechou no meio, e a próxima abertura usa Direct3D.
+Se a janela ficar vazia com OpenGL, o programa reabre com Direct3D e guarda a escolha. O arquivo `video-em-teste` existe só entre a abertura e a confirmação de que há imagem. Se ele sobrar, o programa fechou no meio, e a próxima abertura usa Direct3D só daquela vez. Na segunda falha seguida, a troca é definitiva.
+
+Mudar o tamanho de um canvas WebGL apaga a imagem. Por isso `medir()` redesenha na hora, sem esperar o próximo quadro: sem isso, a tela pisca em preto enquanto a divisória é arrastada.
+
+O esquema usa um canvas 2D desenhado pelo processador (`willReadFrequently`), para não disputar a placa de vídeo com o 3D.
 
 O programa não percebe faixa ou bloco faltando, porque a janela não está vazia. Nesse caso a troca é manual, em **Configurações**.
 

@@ -873,7 +873,9 @@ def test_modo_de_video(monkeypatch, s):
     assert janela._preparar_video("opengl", s) == "opengl" and os.environ["QSG_RHI_BACKEND"] == "opengl" and os.path.exists(marca)
     assert "--disable-gpu-compositing" not in os.environ["QTWEBENGINE_CHROMIUM_FLAGS"], "pinta na área de trabalho do Windows"
     # a abertura não foi confirmada: a próxima usa Direct3D e guarda a escolha
-    assert janela._preparar_video("opengl", s) == "direto" and s.opcoes()["video"] == "direto" and not os.path.exists(marca)
+    assert janela._preparar_video("opengl", s) == "direto" and s.opcoes()["video"] == "opengl" and not os.path.exists(marca), "uma falha só vale para esta abertura"
+    janela._preparar_video("opengl", s)
+    assert janela._preparar_video("opengl", s) == "direto" and s.opcoes()["video"] == "direto", "duas seguidas valem para sempre"
     janela._preparar_video("opengl", s)
     janela._confirmar_video(s)
     assert janela._preparar_video("opengl", s) == "opengl"

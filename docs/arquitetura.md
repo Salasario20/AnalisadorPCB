@@ -150,4 +150,4 @@ A comunicação usa um único método: `pedir(nome, argumentos)`, que chama `_m_
 | `opcoes.json` | Idioma, escala, modelo, vídeo, responsável, empresa e ritmo medido |
 | `biblioteca.json` | Parâmetros já lidos em datasheets, reaproveitados em outras placas |
 | `pecas3d/` | Modelos STEP já convertidos |
-| `registro.txt` | Saída e último erro |
+| `registro.txt`, `registro-anterior.txt` | Saída e erros desta abertura e da anterior |

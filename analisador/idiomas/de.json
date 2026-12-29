@@ -785,5 +785,6 @@
 "Somente na placa: {0}": "Nur auf der Leiterplatte: {0}",
 "{0} pino {1}: rede {2} na placa e {3} no esquema": "{0} Pin {1}: Netz {2} auf der Leiterplatte und {3} im Schaltplan",
 "Atualize a placa a partir do esquema no programa de projeto.": "Aktualisieren Sie die Leiterplatte aus dem Schaltplan im Entwurfsprogramm.",
-"Esquema atualizado.": "Schaltplan aktualisiert."
+"Esquema atualizado.": "Schaltplan aktualisiert.",
+"Recolher esta barra": "Diese Leiste einklappen"
 }

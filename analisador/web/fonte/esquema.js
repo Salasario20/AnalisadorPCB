@@ -10,7 +10,8 @@ const cor = (c) => COR[c] || c;
 
 export class Esquema {
   constructor(tela, aoClicar, aoTrocar) {
-    this.tela = tela; this.x = tela.getContext('2d'); this.aoClicar = aoClicar; this.aoTrocar = aoTrocar; this.d = null; this.n = 0; this.sel = { pecas: new Set(), redes: new Set() }; this.vistas = new Map(); this.imgs = new Map();
+    this.tela = tela; this.x = tela.getContext('2d', { willReadFrequently: true });       // desenho feito pelo processador: não disputa a GPU com o 3D nem chega pela metade na janela
+    this.aoClicar = aoClicar; this.aoTrocar = aoTrocar; this.d = null; this.n = 0; this.sel = { pecas: new Set(), redes: new Set() }; this.vistas = new Map(); this.imgs = new Map();
     this.regua = document.createElement('canvas').getContext('2d'); this.larguras = new Map(); let ini = null;
     tela.addEventListener('pointerdown', (e) => { ini = [e.clientX, e.clientY, this.v?.x, this.v?.y, e.button, false]; tela.setPointerCapture(e.pointerId); this.voo = null; });
     tela.addEventListener('pointermove', (e) => {

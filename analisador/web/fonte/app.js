@@ -188,8 +188,11 @@ function clicarNoEsquema(a) {
 }
 function verEsquema(liga, grava = true) {
   if (grava) { opcoes.esquema = liga; pedir('ver_esquema', { aberto: liga }).catch(() => {}); }
-  $('#trabalho').classList.toggle('com-esquema', liga); $('#esquema').hidden = $('#divisoria').hidden = !liga; $('#b-sch').setAttribute('aria-pressed', liga); $('#trabalho').classList.remove('lateral'); dividir(opcoes.divisoria, false); palco?.medir(); esq?.medir();
+  $('#trabalho').classList.toggle('com-esquema', liga); $('#esquema').hidden = $('#divisoria').hidden = !liga; $('#b-sch').setAttribute('aria-pressed', liga); $('#trabalho').classList.remove('lateral'); barra(opcoes.lateral !== false, false); dividir(opcoes.divisoria, false); palco?.medir(); esq?.medir();
 }
+// com o esquema aberto, a barra da esquerda continua ao lado dele; em janela estreita ela abre por cima
+const LARGA = matchMedia('(min-width:1251px)');
+function barra(v, grava = true) { opcoes.lateral = v; $('#trabalho').classList.toggle('sem-barra', !v); if (grava) pedir('ver_esquema', { lateral: v }).catch(() => {}); }
 function dividir(v, grava = true) { v = opcoes.divisoria = Math.min(.75, Math.max(.2, v || .5)); $('#meio').style.setProperty('--div', `${v * 100}fr`); $('#meio').style.setProperty('--resto', `${(1 - v) * 100}fr`); if (grava) pedir('ver_esquema', { divisoria: v }).catch(() => {}); }
 async function carregarEsquema(manter, escolher = false) {
   const eu = ++vezEsq, minha = vez, A = $('#esq-aviso'); if (!manter && !escolher) { esq.usar(null); temEsquema = false; $('#esq-dif').hidden = $('#esq-folha').hidden = true; $('#esq-nome').textContent = ''; verEsquema(false, false); }
@@ -456,7 +459,7 @@ function ligar() {
   $('#ia-texto').onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey) enviar(e); };
   $('#s-modelo').replaceChildren(...MODELOS.map(([v, nome]) => { const o = el('option', '', nome); o.value = v; return o; })); $('#s-modelo').onchange = (e) => escolherModelo(e.target.value, true);
   $('#s-idioma').replaceChildren(...IDIOMAS.map(([v, nome]) => { const o = el('option', '', nome); o.value = v; return o; })); $('#s-idioma').onchange = (e) => mudarIdioma(e.target.value);
-  $('#b-config').onclick = configurar; $('#b-esq').onclick = () => $('#trabalho').classList.toggle('lateral');
+  $('#b-config').onclick = configurar; $('#b-esq').onclick = () => { if (LARGA.matches && !$('#esquema').hidden) barra(true); else $('#trabalho').classList.toggle('lateral'); }; $('#b-recolhe').onclick = () => barra(false);
   addEventListener('keydown', (e) => { if (!e.ctrlKey || e.altKey) return; const d = { '+': .1, '=': .1, '-': -.1, '0': 0 }[e.key]; if (d === undefined) return; e.preventDefault(); escala(d ? opcoes.escala + d : 1); });
   addEventListener('wheel', (e) => { if (e.ctrlKey) { e.preventDefault(); escala(opcoes.escala + (e.deltaY < 0 ? .1 : -.1)); } }, { passive: false, capture: true });
   addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; if (!$('#fundo').hidden) fechar(); else if (!$('#cartao').hidden) fecharCartao(); });
