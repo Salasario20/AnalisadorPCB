@@ -785,5 +785,6 @@
 "Somente na placa: {0}": "Only on the board: {0}",
 "{0} pino {1}: rede {2} na placa e {3} no esquema": "{0} pin {1}: net {2} on the board and {3} in the schematic",
 "Atualize a placa a partir do esquema no programa de projeto.": "Update the board from the schematic in the design program.",
-"Esquema atualizado.": "Schematic updated."
+"Esquema atualizado.": "Schematic updated.",
+"Recolher esta barra": "Collapse this bar"
 }

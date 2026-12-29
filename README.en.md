@@ -63,7 +63,7 @@ The schematic opens beside the 3D view. Click a component or a wire on one side,
 | **Requires** | A Claude account with Claude Code (paid plan or API) to conclude the analysis |
 | **Opens** | KiCad, Altium, Eagle, Fusion, ODB++ and IPC-2581. Allegro, PADS, P-CAD and CADSTAR with KiCad 10 installed |
 | **Languages** | Portuguese, English and German: screen, report, manual and installer |
-| **Status** | Version 0.10.0, in development ([history](CHANGELOG.md), in Portuguese). Used on one real board and tested with 193 public files |
+| **Status** | Version 0.10.1, in development ([history](CHANGELOG.md), in Portuguese). Used on one real board and tested with 193 public files |
 | **License** | [GPL-3.0 or later](LICENSE) |
 
 > Texts attributed to Claude in the screenshots are **sample answers**, written by hand ([tools/exemplo](tools/exemplo)). The measurements, the 3D view, the maps and the PDF are calculated by the program.

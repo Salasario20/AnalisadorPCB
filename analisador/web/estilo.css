@@ -145,3 +145,6 @@ select option{background:var(--p2)}
 .analisando #esquema,.analisando #divisoria{display:none}#trabalho.analisando #meio{grid-template:minmax(0,1fr)/minmax(0,1fr)}
 @media (max-width:1150px){#trabalho.com-esquema:not(.analisando){grid-template-columns:minmax(0,1fr) 320px}}
 @media (max-width:900px){#trabalho.com-esquema:not(.analisando){grid-template-columns:minmax(0,1fr) 300px}}
+
+#esq-cabe{display:flex;align-items:center;justify-content:space-between}#b-recolhe{display:none;min-height:28px;padding:0 10px;font-size:17px;line-height:1}
+@media (min-width:1251px){#trabalho.com-esquema:not(.analisando):not(.sem-barra){grid-template-columns:225px minmax(0,1fr) 345px}.com-esquema:not(.sem-barra):not(.analisando) #esquerda{display:flex}.com-esquema:not(.sem-barra) #b-esq{display:none!important}.com-esquema:not(.sem-barra) #b-recolhe{display:block}}

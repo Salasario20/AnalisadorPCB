@@ -2,6 +2,14 @@
 
 O que mudou em cada versão, da mais nova para a mais antiga. Este arquivo é o registro oficial do histórico do projeto.
 
+## 0.10.1 — 28/12/2026
+
+- **Tela preta ao arrastar a divisória:** o 3D é redesenhado no mesmo quadro em que muda de tamanho. Antes, cada passo mostrava um quadro vazio.
+- O esquema é desenhado pelo processador e não disputa mais a placa de vídeo com o 3D.
+- **Modo de vídeo:** uma abertura interrompida não troca mais OpenGL por Direct3D para sempre. A troca só é definitiva na segunda falha seguida ou quando escolhida nas configurações. Quem estava em Direct3D volta a tentar OpenGL uma vez.
+- **Barra da esquerda:** os dados da placa e as condições continuam na tela com o esquema aberto. O botão **‹** recolhe a barra.
+- O registro da abertura anterior fica guardado em `registro-anterior.txt`.
+
 ## 0.10.0 — 28/12/2026
 
 - **Esquema ao lado da placa.** O esquema abre junto com o 3D, e o que é clicado em um aparece no outro: componente, ligação, item da lista ou cartão de mapa. Lê KiCad 6 em diante, Altium e Eagle 6 em diante, com várias folhas e folhas repetidas. Também só leitura. Veja [Esquema ao lado da placa](docs/guia/8-esquema.md).

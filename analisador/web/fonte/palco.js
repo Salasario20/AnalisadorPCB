@@ -54,7 +54,9 @@ export class Palco {
     const b = this.tela.parentElement.getBoundingClientRect();
     if (b.width < 2 || b.height < 2) return;
     this.r.setPixelRatio(Math.min(devicePixelRatio, 2) * this.fator); this.r.setSize(b.width, b.height, false);
-    this.cam.aspect = b.width / b.height; this.cam.updateProjectionMatrix(); this.pedir();
+    this.cam.aspect = b.width / b.height; this.cam.updateProjectionMatrix();
+    // mudar o tamanho apaga a imagem: tem de redesenhar já, senão a tela pisca em preto a cada passo da divisória
+    this.pintarQuadro(); this.pedir();
   }
   // Enquanto a análise roda, a placa gira devagar, um passo por quadro do monitor.
   // O passo usa o tempo médio entre quadros: um quadro atrasado não vira um salto.

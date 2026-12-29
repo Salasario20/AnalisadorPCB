@@ -57,7 +57,7 @@ Nos mapas também funciona. Aqui, o U2 no mapa térmico:
 | Mudar o tamanho dos painéis | Arrastar a divisória. Dois cliques dividem ao meio |
 | Ocultar | **×** ou o botão **Esquema**. O programa lembra da escolha |
 
-Com o esquema aberto, os dados da placa e as condições ficam no botão **Placa e condições**.
+A barra com os dados da placa e as condições continua à esquerda. O botão **‹** recolhe, e **Placa e condições** traz de volta. Em janela estreita ela fica recolhida.
 
 ## Esquema e placa diferentes
 

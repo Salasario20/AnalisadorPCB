@@ -82,7 +82,7 @@ Um documento de verdade, para anexar ao projeto ou apresentar em reunião. Veja 
 | **Precisa de** | Uma conta do Claude com o Claude Code (plano pago ou API) para concluir a análise |
 | **Abre** | KiCad, Altium, Eagle, Fusion, ODB++ e IPC-2581. Allegro, PADS, P-CAD e CADSTAR com o KiCad 10 instalado |
 | **Idiomas** | Português, inglês e alemão, na tela, no relatório, no manual e no instalador |
-| **Situação** | Versão 0.10.0, em desenvolvimento ([histórico](CHANGELOG.md)). Usado em uma placa real e testado com [193 arquivos públicos](docs/placas-publicas.md) |
+| **Situação** | Versão 0.10.1, em desenvolvimento ([histórico](CHANGELOG.md)). Usado em uma placa real e testado com [193 arquivos públicos](docs/placas-publicas.md) |
 | **Licença** | [GPL-3.0 ou mais nova](LICENSE) |
 
 ## Instalar
