@@ -23,7 +23,16 @@
 | Componente identificado incorretamente | Preencha o campo Valor com o código do fabricante e salve |
 | Eagle antigo, KiCad antigo | Abra no programa atual, salve de novo e tente outra vez |
 | Aviso de painel | O arquivo tem várias cópias da placa. Abra a placa individual: o relatório fica menor, e a temperatura, correta |
-| Camada ou componente ausente | Salve um exemplo reduzido e abra um relato no repositório |
+| Camada ou componente ausente | Salve um exemplo reduzido e [abra um relato](https://github.com/Salasario20/AnalisadorPCB/issues) |
+
+## Esquema
+
+| Situação | O que fazer |
+|---|---|
+| Não abriu sozinho | Selecione **Esquema** na barra superior e depois **Abrir esquema** |
+| "Não corresponde a esta placa" | O arquivo é de outro projeto ou de outra revisão |
+| KiCad 5 ou Altium em ASCII | Abra no programa atual e salve no formato novo |
+| Linha amarela de diferenças | Atualize a placa a partir do esquema no programa de projeto |
 
 ## Imagem
 
@@ -38,6 +47,8 @@
 | Situação | O que fazer |
 |---|---|
 | "A biblioteca de cálculo não abriu" | O antivírus pode ter bloqueado o `nucleo.dll`. Libere o arquivo ou instale novamente |
-| O programa não abre | Veja `%APPDATA%\AnalisadorPCB\registro.txt`, que guarda o último erro |
+| O programa não abre | Veja `%APPDATA%\AnalisadorPCB\registro.txt`, que guarda o último erro. O da abertura anterior fica em `registro-anterior.txt` |
 
-Ao relatar um defeito, envie o `registro.txt`, a versão do programa e o formato da placa. O registro pode conter o nome e o caminho do arquivo: confira antes de publicar.
+## Ao relatar um defeito
+
+Use a página de [relatos](https://github.com/Salasario20/AnalisadorPCB/issues) e envie o `registro.txt`, a versão do programa e o formato da placa. O registro pode conter o nome e o caminho do arquivo: confira antes de publicar.

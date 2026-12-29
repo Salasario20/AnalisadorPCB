@@ -33,7 +33,7 @@ Atalhos: `Ctrl` e `+`, `Ctrl` e `-`, `Ctrl` e roda do mouse. `Ctrl` e `0` volta 
 
 ## Modo de vídeo
 
-**OpenGL** é o padrão. **Direct3D** serve para computador em que o OpenGL não mostra a janela ou apresenta defeito de imagem. Se a janela não aparecer com OpenGL, o programa troca sozinho. O motivo está em [3D e vídeo](../3d-e-video.md#imagem-em-pedaços-no-windows).
+**OpenGL** é o padrão. **Direct3D** serve para computador em que o OpenGL não mostra a janela ou apresenta defeito de imagem. Se a janela não aparecer com OpenGL, o programa abre com Direct3D sozinho. O motivo está em [3D e vídeo](../3d-e-video.md#imagem-em-pedaços-no-windows).
 
 ## Condições da placa
 
@@ -44,6 +44,6 @@ Na coluna da esquerda do resultado:
 
 ## Onde ficam os dados
 
-`%APPDATA%\AnalisadorPCB` guarda os valores digitados e a análise de cada placa, as opções, os parâmetros já lidos em datasheets, a lista de recentes e o `registro.txt`. Nada disso é gravado na pasta do projeto.
+`%APPDATA%\AnalisadorPCB` guarda os valores digitados e a análise de cada placa, as opções, os parâmetros já lidos em datasheets, a lista de recentes e os arquivos `registro.txt` e `registro-anterior.txt`. Nada disso é gravado na pasta do projeto.
 
 Próximo: [Problemas e soluções](7-problemas.md)

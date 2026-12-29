@@ -2,6 +2,8 @@
 
 [Índice](README.md)
 
+Placa primeiro; os [esquemas](#esquemas) estão no fim.
+
 `abrir.py` decide pelo **conteúdo**, e só depois pela extensão. O mesmo `.brd` pode ser Eagle, Allegro ou KiCad antigo.
 
 | Formato | Módulo | Leitura |

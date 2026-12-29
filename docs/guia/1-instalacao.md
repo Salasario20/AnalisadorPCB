@@ -15,11 +15,13 @@ O programa não cobra nada e não tem servidor próprio. A análise usa o plano 
 
 ## Instalar
 
-1. Extraia o `AnalisadorPCB-Setup-X.Y.Z.zip`.
+1. Baixe o `AnalisadorPCB-Setup-X.Y.Z.zip` da [versão mais nova](https://github.com/Salasario20/AnalisadorPCB/releases/latest) e descompacte.
 2. Execute o `AnalisadorPCB-Setup-X.Y.Z.exe`. Não é necessário ser administrador.
 3. Siga a instalação. O idioma acompanha o do Windows: português, inglês ou alemão.
 
-O instalador não tem assinatura digital. O Windows pode mostrar o aviso do SmartScreen; confira se o arquivo veio do repositório oficial antes de continuar.
+O instalador não tem assinatura digital. O Windows pode mostrar o aviso do SmartScreen. Confira se o arquivo veio deste repositório, clique em **Mais informações** e em **Executar assim mesmo**.
+
+Para atualizar, feche o programa e execute o instalador novo por cima. Os dados e as análises guardadas continuam.
 
 ## Conectar o Claude
 

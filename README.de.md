@@ -4,6 +4,8 @@
 
 **Fehler auf der Leiterplatte finden, bevor sie in die Fertigung geht.**
 
+**[Für Windows herunterladen](https://github.com/Salasario20/AnalisadorPCB/releases/latest)** · [Handbuch (PDF)](docs/PCB%20Analyzer%20-%20Handbuch%20%28Deutsch%29.pdf)
+
 Der DRC meldet keinen Fehler. Die Leiterplatte kommt an, alles wird bestückt, und dann startet sie von selbst neu, wird heiß oder verliert die Verbindung.
 
 Der Grund: Der DRC prüft, ob sich die Leiterplatte *fertigen lässt*, also Abstände, Bohrungen und fehlende Verbindungen. Er meldet nicht, dass ein Kondensator zu weit vom IC entfernt ist, dass das USB-Signal eine Lücke in der GND-Fläche kreuzt oder dass der Spannungsregler zu heiß wird. Solche Fehler zeigen sich meist erst am Labortisch, wenn die Korrektur schon eine neue Bestellung und Wochen Wartezeit bedeutet.
@@ -18,11 +20,24 @@ Von Hand lässt sich das alles prüfen. Dafür muss man jedes Datenblatt öffnen
 
 ## Ein echtes Beispiel
 
-Eine reale Leiterplatte, eine CAN-USB-Schnittstelle mit 41 Bauteilen. Der Kondensator C4 ist im Schaltplan, liegt am richtigen Netz und scheint nah am U2 zu sein. Entlang des Kupfers sind es jedoch **11,2 mm Leiterbahn** bis zum Versorgungspin, empfohlen sind höchstens 5 mm. Der DRC kann das nicht melden, denn die Verbindung ist vorhanden.
+Eine reale Leiterplatte, eine CAN-USB-Schnittstelle mit 41 Bauteilen. Der Kondensator C4 ist im Schaltplan, liegt am richtigen Netz und scheint nah am U2 zu sein. Entlang des Kupfers sind es jedoch **11,2 mm Leiterbahn** bis zum Versorgungspin, empfohlen sind höchstens 5 mm. Der DRC meldet das nicht, denn die Verbindung ist vorhanden.
 
-![Zu korrigierender Punkt: Die Leiterbahn zwischen Pin 3 von U2 und C4 ist hervorgehoben](docs/img/08-item-corrigir.jpg)
+![Zu korrigierender Punkt: Die Leiterbahn zwischen Pin 3 von U2 und C4 ist hervorgehoben](docs/figuras/de-item.jpg)
 
-*Oberfläche auf Portugiesisch. Das Programm gibt es auch auf Deutsch.*
+Das Programm hat den Weg gemessen, die Leiterbahn hervorgehoben und die Auswirkung und die Korrektur erklärt.
+
+## Was sich bei der Arbeit ändert
+
+| Was man wissen muss | Von Hand | Mit PCB Analyzer |
+|---|---|---|
+| Wie viel Strom jede Versorgung liefert | Datenblätter öffnen und IC für IC addieren | Addiert den Höchstwert der Bauteile und verfolgt die Regler bis zum Eingang |
+| Ob der Kondensator nah am Pin liegt | Jede Leiterbahn im Editor messen | Misst entlang des Kupfers, für jedes IC |
+| Ob der Rückweg über GND durchgängig ist | Lagen wechseln und nach Lücken suchen | Zeigt den genauen Abschnitt ohne GND |
+| Wo ein Bauteil des Schaltplans auf der Leiterplatte liegt | Zwischen zwei Fenstern wechseln und suchen | Ein Klick zeigt es auf beiden Seiten |
+| Ob ein Bauteil heiß wird | Einzeln berechnen oder simulieren | Wärmekarte der ganzen Leiterplatte |
+| Ob die Leiterbahn den Strom trägt | Engste Stelle suchen und nachrechnen | Findet die engste Stelle und vergleicht sie mit dem Strom des Netzes |
+| Impedanz und Spannungsabfall | Leiterbahn für Leiterbahn berechnen | Karten mit dem Wert jedes Abschnitts |
+| Das Dokument zur Übergabe | Schreiben und Bilder vorbereiten | PDF mit Befund, Karten, Begründungen und Prüfplan |
 
 ## So funktioniert es
 
@@ -39,6 +54,14 @@ Der Schaltplan öffnet sich neben der 3D-Ansicht. Ein Klick auf ein Bauteil oder
 
 ![Schaltplan links, 3D-Leiterplatte rechts, mit U2, C4 und ihrer Verbindung hervorgehoben](docs/figuras/de-esquema.jpg)
 
+## Die Karten
+
+| Wärmekarte | Stromschleifen |
+|---|---|
+| ![Wärmekarte](docs/figuras/de-calor.jpg) | ![Stromschleife: Hinweg in Orange, Rückweg in Blau](docs/figuras/de-laco.jpg) |
+
+Dazu kommen Karten für Impedanz und Spannungsabfall.
+
 ## Voraussetzungen
 
 | | |
@@ -47,10 +70,20 @@ Der Schaltplan öffnet sich neben der 3D-Ansicht. Ein Klick auf ein Bauteil oder
 | **Voraussetzung** | Ein Claude-Konto mit Claude Code (kostenpflichtiger Tarif oder API) |
 | **Öffnet** | KiCad, Altium, Eagle, Fusion, ODB++ und IPC-2581. Allegro, PADS, P-CAD und CADSTAR mit installiertem KiCad 10 |
 | **Sprachen** | Portugiesisch, Englisch und Deutsch: Oberfläche, Bericht, Handbuch und Installationsprogramm |
-| **Stand** | Version 0.10.1, in Entwicklung ([Verlauf](CHANGELOG.md), auf Portugiesisch). An einer realen Leiterplatte eingesetzt und mit 193 öffentlichen Dateien getestet |
+| **Stand** | Version 0.10.1, in Entwicklung ([Verlauf](CHANGELOG.md), auf Portugiesisch). In einem realen Projekt eingesetzt und mit 193 öffentlichen Dateien getestet |
 | **Lizenz** | [GPL-3.0 oder neuer](LICENSE) |
 
 > Die Claude zugeschriebenen Texte in den Bildern sind **von Hand geschriebene Beispielantworten** ([tools/exemplo](tools/exemplo)). Messwerte, 3D-Ansicht, Karten und PDF berechnet das Programm.
+
+## Installieren
+
+1. `AnalisadorPCB-Setup-X.Y.Z.zip` aus der [neuesten Version](https://github.com/Salasario20/AnalisadorPCB/releases/latest) herunterladen und entpacken.
+2. Das Installationsprogramm starten. Es enthält alles, auch Python, und benötigt keine Administratorrechte. Die Sprache richtet sich nach Windows.
+3. Beim ersten Start das Claude-Konto verbinden. Das Programm führt durch diesen Schritt.
+
+Das Installationsprogramm ist nicht digital signiert. Falls Windows vor einem unbekannten Herausgeber warnt: **Weitere Informationen** und dann **Trotzdem ausführen** wählen.
+
+Fehler gefunden? [Meldung eröffnen](https://github.com/Salasario20/AnalisadorPCB/issues).
 
 ## Aus dem Quellcode starten
 

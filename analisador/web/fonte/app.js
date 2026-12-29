@@ -46,7 +46,7 @@ async function abrir(caminho, denovo) {
 // as peças de verdade entram sem travar a tela: primeiro as que já estão prontas, depois os STEP do projeto e do KiCad instalado
 let leitor = null;
 async function pecasReais(minha) {
-  const E = $('#estado-3d'); E.textContent = ''; leitor?.fechar(); leitor = null; if (!palco) return; const conta = () => minha === vez;
+  const E = $('#estado-3d'); E.textContent = ''; semModelo = 0; leitor?.fechar(); leitor = null; if (!palco) return; const conta = () => minha === vez;
   const m = await pedir('pecas_3d').catch(() => null); if (!m || !conta()) return; $('#b-glb').hidden = m.usos.length > 0; if (!m.usos.length) return;
     if (m.prontos.length) { const b = new Uint8Array(await lerArquivo(m.url)); if (!conta()) return; palco.usarPecas(m.usos, m.prontos.map(([id, i, n]) => [id, b.subarray(i, i + n)])); } else palco.usarPecas(m.usos, []);
   const L = leitor = new Leitor(lerArquivo); let k = 0;
@@ -55,9 +55,10 @@ async function pecasReais(minha) {
     try { const b = await L.converter(c.url); if (!conta()) return; palco.usarPecas(m.usos, [[c.id, b]]); if (b.length < 6e6) pedir('guardar_peca_3d', { chave: c.chave, dado: await b64(b) }).catch(() => {}); }
     catch (e) { if (!conta()) return; console.warn('peça 3D', c.url, e.message); }
   }
-  L.fechar(); const sem = palco.semModelo();
-  E.textContent = sem ? sem === 1 ? tr('1 componente sem modelo 3D, com representação simplificada.') : tr`${sem} componentes sem modelo 3D, com representação simplificada.` : '';
+  L.fechar(); semModelo = palco.semModelo(); avisoModelos();
 }
+let semModelo = 0;
+function avisoModelos() { const sem = semModelo; $('#estado-3d').textContent = sem ? sem === 1 ? tr('1 componente sem modelo 3D, com representação simplificada.') : tr`${sem} componentes sem modelo 3D, com representação simplificada.` : ''; }
 const b64 = (u8) => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result.split(',', 2)[1]); r.onerror = no; r.readAsDataURL(new Blob([u8])); });
 // ---------- modelo do Claude: o nome escolhido aponta sempre para a versão mais nova da família ----------
 const MODELOS = [['opus', 'Opus', 'Recomendado. Equilíbrio entre rigor e consumo do plano.'], ['sonnet', 'Sonnet', 'Menor consumo do plano. Indicado para placas simples.'], ['fable', 'Fable', 'Maior capacidade de análise e maior consumo do plano.']];
@@ -89,7 +90,7 @@ function textosFixos() {        // os textos do index.html, guardados em portugu
 }
 function ligarIdioma(l, cat) {
   fixos ??= textosFixos(); lingua = l; catalogo = cat; document.documentElement.lang = { pt: 'pt-BR', en: 'en', de: 'de' }[l]; for (const f of fixos) f(cat);
-  $('#s-idioma').value = l; $('#s-modelo').value = modelo; document.title = R ? `${R.nome} · ${tr('Analisador de PCB')}` : tr('Analisador de PCB'); pintarModelos(); mostrarConta(); desenharConversa(); if (esq?.d) desenharDiferencas(esq.d.diferencas); else if (temEsquema === false && esq && R) carregarEsquema(true);
+  $('#s-idioma').value = l; $('#s-modelo').value = modelo; document.title = R ? `${R.nome} · ${tr('Analisador de PCB')}` : tr('Analisador de PCB'); pintarModelos(); mostrarConta(); desenharConversa(); avisoModelos(); if (esq?.d) desenharDiferencas(esq.d.diferencas); else if (temEsquema === false && esq && R) carregarEsquema(true);
 }
 async function mudarIdioma(l) {
   $('#recado').hidden = true;

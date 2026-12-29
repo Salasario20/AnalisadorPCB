@@ -8,6 +8,7 @@
 |---|---|
 | **Esquerda** | Dimensões, temperatura ambiente, espessura do cobre, consumo por rede e o que mostrar no 3D |
 | **Centro** | A placa. O número colorido é o mesmo da lista |
+| **Esquema** | Abre entre a esquerda e o centro quando o arquivo está junto da placa. Veja [Esquema ao lado da placa](8-esquema.md) |
 | **Direita** | Descrição do circuito, filtro por situação e lista de itens |
 
 ## As situações

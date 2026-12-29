@@ -2,6 +2,10 @@
 
 O que mudou em cada versão, da mais nova para a mais antiga. Este arquivo é o registro oficial do histórico do projeto.
 
+## Próxima versão
+
+- O aviso de componentes sem modelo 3D acompanha a troca de idioma.
+
 ## 0.10.1 — 28/12/2026
 
 - **Tela preta ao arrastar a divisória:** o 3D é redesenhado no mesmo quadro em que muda de tamanho. Antes, cada passo mostrava um quadro vazio.

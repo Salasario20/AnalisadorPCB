@@ -2,7 +2,11 @@
 
 *[English](README.en.md) · [Deutsch](README.de.md)*
 
+[![Testes](https://github.com/Salasario20/AnalisadorPCB/actions/workflows/testes.yml/badge.svg)](https://github.com/Salasario20/AnalisadorPCB/actions/workflows/testes.yml)
+
 **Encontre os erros da placa antes de mandar fabricar.**
+
+**[Baixar para Windows](https://github.com/Salasario20/AnalisadorPCB/releases/latest)** · [Como instalar](docs/guia/1-instalacao.md) · [Ver um relatório pronto](docs/Exemplo%20de%20relatorio%20tecnico.pdf) · [Documentação](docs/README.md)
 
 O DRC passou sem nenhum erro. A placa chega da fábrica, você solda tudo, e ela reinicia sozinha, esquenta ou perde a comunicação.
 
@@ -18,7 +22,7 @@ Dá para conferir tudo isso à mão. Só que é preciso abrir o datasheet de cad
 
 ## Um exemplo real
 
-Esta é uma placa de verdade, uma interface CAN para USB com 41 componentes. O capacitor C4 está no esquema, está ligado na rede certa e parece perto do U2. Seguindo o cobre, porém, são **11,2 mm de trilha** até o pino de alimentação, e o recomendado é até 5 mm. O DRC não tem como acusar isso, porque a ligação existe.
+Esta é uma placa de verdade, uma interface CAN para USB com 41 componentes. O capacitor C4 está no esquema, está ligado na rede certa e parece perto do U2. Seguindo o cobre, porém, são **11,2 mm de trilha** até o pino de alimentação, e o recomendado é até 5 mm. O DRC não acusa isso, porque a ligação existe.
 
 ![Item a corrigir: a trilha entre o pino 3 do U2 e o capacitor C4 aparece destacada na placa](docs/img/08-item-corrigir.jpg)
 
@@ -30,7 +34,7 @@ O programa mediu o caminho, destacou a trilha e explicou o efeito e a correção
 |---|---|---|
 | Quanto cada alimentação consome | Abrir os datasheets e somar CI por CI | Soma o consumo máximo dos componentes e segue os reguladores até a entrada |
 | Se o capacitor está perto do pino | Medir cada trilha no editor | Mede pelo cobre, em todos os CIs |
-| Se o retorno pelo GND está inteiro | Alternar camadas e procurar cortes no olho | Mostra o trecho exato em que falta GND |
+| Se o retorno pelo GND está inteiro | Alternar camadas e procurar cortes a olho | Mostra o trecho exato em que falta GND |
 | Onde fica na placa o que está no esquema | Alternar entre duas janelas e procurar pelo nome | Um clique mostra nos dois ao mesmo tempo |
 | Se algum componente vai esquentar | Calcular um por um ou usar um simulador | Mapa térmico da placa inteira |
 | Se a trilha aguenta a corrente | Achar o ponto mais estreito e usar uma calculadora | Encontra o ponto mais estreito e compara com a corrente da rede |
@@ -66,7 +70,7 @@ Funciona com esquemas do KiCad, do Altium e do Eagle, com várias folhas. [Como 
 
 ## O relatório
 
-Um documento de verdade, para anexar ao projeto ou apresentar em reunião. Veja o [exemplo completo, com 15 páginas](docs/Exemplo%20de%20relatorio%20tecnico.pdf).
+Um documento formal, para anexar ao projeto ou apresentar em reunião. Veja o [exemplo completo, com 15 páginas](docs/Exemplo%20de%20relatorio%20tecnico.pdf).
 
 | Capa com o parecer | Resultado das verificações |
 |---|---|
@@ -82,12 +86,18 @@ Um documento de verdade, para anexar ao projeto ou apresentar em reunião. Veja 
 | **Precisa de** | Uma conta do Claude com o Claude Code (plano pago ou API) para concluir a análise |
 | **Abre** | KiCad, Altium, Eagle, Fusion, ODB++ e IPC-2581. Allegro, PADS, P-CAD e CADSTAR com o KiCad 10 instalado |
 | **Idiomas** | Português, inglês e alemão, na tela, no relatório, no manual e no instalador |
-| **Situação** | Versão 0.10.1, em desenvolvimento ([histórico](CHANGELOG.md)). Usado em uma placa real e testado com [193 arquivos públicos](docs/placas-publicas.md) |
+| **Situação** | Versão 0.10.1, em desenvolvimento ([histórico](CHANGELOG.md)). Usado em um projeto real e testado com [193 arquivos públicos](docs/placas-publicas.md) |
 | **Licença** | [GPL-3.0 ou mais nova](LICENSE) |
 
 ## Instalar
 
-O instalador (`AnalisadorPCB-Setup-X.Y.Z.exe`) leva tudo junto, inclusive o Python, e não pede administrador. Quando publicado, fica em **Releases**. O passo a passo, com a conexão do Claude, está em [Instalação](docs/guia/1-instalacao.md).
+1. Baixe o `AnalisadorPCB-Setup-X.Y.Z.zip` da [versão mais nova](https://github.com/Salasario20/AnalisadorPCB/releases/latest) e descompacte.
+2. Execute o instalador. Ele leva tudo junto, inclusive o Python, e não pede administrador.
+3. Na primeira abertura, conecte a sua conta do Claude. O programa conduz esse passo.
+
+O instalador não tem assinatura digital, e por isso o Windows pode mostrar um aviso de editor desconhecido: clique em **Mais informações** e em **Executar assim mesmo**. O passo a passo com imagens está em [Instalação](docs/guia/1-instalacao.md).
+
+Achou um defeito? [Abra um relato](https://github.com/Salasario20/AnalisadorPCB/issues). Veja antes [o que enviar](docs/guia/7-problemas.md#ao-relatar-um-defeito).
 
 ## Rodar pelo código
 
@@ -112,7 +122,7 @@ A biblioteca de modelos 3D (70 MB) não fica no repositório. Sem ela o programa
 | Quem quer **conferir as contas** | [Verificações e critérios](docs/verificacoes.md) · [Métodos dos mapas](docs/metodos.md) · [Consumo](docs/consumo.md) · [Limitações](docs/limitacoes.md) |
 | Quem quer saber **o que a IA faz** | [O Claude no programa: travas, dados enviados e decisões](docs/claude.md) |
 | Quem vai **mexer no código** | [Arquitetura](docs/arquitetura.md) · [Desenvolvimento](docs/desenvolvimento.md) · [Leitores de arquivo](docs/formatos.md) · [Cálculo em Rust](docs/nucleo-rust.md) · [3D e vídeo](docs/3d-e-video.md) · [Traduções](docs/traducoes.md) |
-| Quem quer **ver funcionando** | [Placas públicas testadas](docs/placas-publicas.md) · [Exemplo de relatório (PDF)](docs/Exemplo%20de%20relatorio%20tecnico.pdf) |
+| Quem quer **ver exemplos** | [Placas públicas testadas](docs/placas-publicas.md) · [Exemplo de relatório (PDF)](docs/Exemplo%20de%20relatorio%20tecnico.pdf) |
 
 Manual de uso em PDF: [português](docs/Analisador%20de%20PCB%20-%20Manual.pdf), [inglês](docs/PCB%20Analyzer%20-%20Manual%20%28English%29.pdf) e [alemão](docs/PCB%20Analyzer%20-%20Handbuch%20%28Deutsch%29.pdf). O índice completo está em [docs](docs/README.md).
 
